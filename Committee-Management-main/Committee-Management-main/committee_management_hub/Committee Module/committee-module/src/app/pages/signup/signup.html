@@ -1,0 +1,180 @@
+<!-- Floating orbs -->
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="tc-page">
+
+  <!-- Logo -->
+  <div class="tc-logo">
+    <div class="tc-logo-icon">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width:26px;height:26px;fill:white;position:relative;z-index:1;">
+        <path d="M12 2L3 6v6c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V6L12 2zm-1 13l-3-3 1.41-1.41L11 12.17l4.59-4.58L17 9l-6 6z"/>
+      </svg>
+    </div>
+    <span class="tc-logo-name">TrustCom</span>
+  </div>
+
+  <!-- Card -->
+  <div class="tc-card">
+    <div class="tc-card-header">
+      <h1 class="tc-card-title">Create your account</h1>
+      <p class="tc-card-sub">Join thousands of trusted committee members.</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="tc-form">
+
+      <!-- Full Name -->
+      <div class="tc-field">
+        <label class="tc-label" for="fullName">Full Name</label>
+        <div class="tc-input-wrap">
+          <input id="fullName" type="text" [(ngModel)]="fullName" name="fullName"
+            placeholder="John Doe" autocomplete="name" required
+            class="tc-input" [class.tc-valid]="fullName.trim().length >= 2"
+            [class.tc-invalid]="fullName.trim().length > 0 && fullName.trim().length < 2"/>
+        </div>
+        @if (fullName.trim().length > 0 && fullName.trim().length < 2) {
+          <p class="tc-hint tc-hint-err">Name too short</p>
+        }
+      </div>
+
+      <!-- Phone (country + national number) -->
+      <div class="tc-field">
+        <label class="tc-label" for="countryIso2">Country / region</label>
+        <select id="countryIso2" name="countryIso2" [(ngModel)]="countryIso2"
+          class="tc-input tc-country-select">
+          @for (c of countries; track c.iso2) {
+            <option [value]="c.iso2">{{ c.name }} (+{{ c.dial }})</option>
+          }
+        </select>
+        <label class="tc-label" for="phoneNational" style="margin-top:14px">Mobile number</label>
+        <div class="tc-phone-row">
+          <span class="tc-phone-prefix" aria-hidden="true">+{{ selectedDial }}</span>
+          <input id="phoneNational" type="tel" name="phoneNational" [(ngModel)]="phoneNational"
+            (ngModelChange)="onPhoneNationalInput()" inputmode="numeric" autocomplete="tel-national"
+            placeholder="Without country code" maxlength="15" required
+            class="tc-input tc-phone-input"
+            [class.tc-valid]="phoneValid"
+            [class.tc-invalid]="phoneNational.length > 0 && !phoneValid"/>
+        </div>
+        <p class="tc-hint" [class.tc-hint-err]="phoneNational.length > 0 && !phoneValid"
+          [style.visibility]="phoneNational.length > 0 && !phoneValid ? 'visible' : 'hidden'">
+          Enter your number without the country code (8–15 digits total with +country).
+        </p>
+      </div>
+
+      <!-- Email -->
+      <div class="tc-field">
+        <label class="tc-label" for="email">Email Address</label>
+        <div class="tc-input-wrap">
+          <input id="email" type="email" [(ngModel)]="email" name="email"
+            placeholder="name@organization.com" autocomplete="email" required
+            class="tc-input"/>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="tc-field">
+        <label class="tc-label" for="password">Password</label>
+        <div class="tc-input-wrap">
+          <input id="password" [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="password" name="password"
+            placeholder="Min. 8 characters" autocomplete="new-password" required
+            class="tc-input" style="padding-right:48px"
+            [class.tc-valid]="password.length >= 8"
+            [class.tc-invalid]="password.length > 0 && password.length < 8"/>
+          <button type="button" (click)="togglePassword()" class="tc-eye-btn">
+            <span class="material-symbols-outlined" style="font-size:20px">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+          </button>
+        </div>
+        @if (password.length > 0 && password.length < 8) {
+          <p class="tc-hint tc-hint-err">Too short — min 8 characters</p>
+        }
+        @if (password.length >= 8) {
+          <p class="tc-hint tc-hint-ok">Strong password ✓</p>
+        }
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="tc-field">
+        <label class="tc-label" for="confirmPassword">Confirm Password</label>
+        <div class="tc-input-wrap">
+          <input id="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'"
+            [(ngModel)]="confirmPassword" name="confirmPassword"
+            placeholder="Re-enter your password" autocomplete="new-password" required
+            class="tc-input" style="padding-right:48px"
+            [class.tc-valid]="confirmPassword.length > 0 && confirmPassword === password"
+            [class.tc-invalid]="passwordMismatch"/>
+          <button type="button" (click)="toggleConfirmPassword()" class="tc-eye-btn">
+            <span class="material-symbols-outlined" style="font-size:20px">{{ showConfirmPassword ? 'visibility_off' : 'visibility' }}</span>
+          </button>
+        </div>
+        @if (passwordMismatch) {
+          <p class="tc-hint tc-hint-err">Passwords don't match</p>
+        }
+        @if (confirmPassword.length > 0 && confirmPassword === password) {
+          <p class="tc-hint tc-hint-ok">Passwords match ✓</p>
+        }
+      </div>
+
+      <!-- Terms -->
+      <div class="tc-agree-row">
+        <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
+          <input type="checkbox" [(ngModel)]="agreeTerms" name="agreeTerms" style="display:none"/>
+          <div class="tc-check" [class.tc-checked]="agreeTerms" (click)="agreeTerms = !agreeTerms">
+            <svg viewBox="0 0 12 10" style="width:12px;fill:none;stroke:#fff;stroke-width:2.5;" [style.opacity]="agreeTerms ? 1 : 0">
+              <polyline points="1.5,5 4.5,8.5 10.5,1.5"/>
+            </svg>
+          </div>
+          <span class="tc-agree-text">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+        </label>
+      </div>
+
+      <!-- Error -->
+      @if (errorMessage) {
+        <div class="tc-alert tc-alert-err">
+          <span class="material-symbols-outlined" style="font-size:18px">error</span>
+          {{ errorMessage }}
+        </div>
+      }
+
+      <!-- Success -->
+      @if (successMessage) {
+        <div class="tc-alert tc-alert-ok">
+          <span class="material-symbols-outlined" style="font-size:18px">check_circle</span>
+          {{ successMessage }}
+        </div>
+      }
+
+      <!-- Submit -->
+      <button type="submit" class="tc-btn" [disabled]="!isFormValid || loading">
+        @if (loading) {
+          <svg class="tc-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" style="width:20px;height:20px">
+            <circle style="opacity:.25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path style="opacity:.75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+          </svg>
+          Creating account...
+        } @else {
+          Create Account <span class="tc-btn-arrow">→</span>
+        }
+      </button>
+    </form>
+
+    <!-- Divider -->
+    <div class="tc-divider">or</div>
+
+    <!-- Sign in link -->
+    <div class="tc-signin-row">
+      Already have an account?
+      <a [routerLink]="['/login']">Sign in</a>
+    </div>
+  </div>
+
+  <!-- Trust badges -->
+  <div class="tc-badges">
+    <div class="tc-badge"><div class="tc-badge-dot"></div> 256-bit SSL Encrypted</div>
+    <div class="tc-badge"><div class="tc-badge-dot" style="animation-delay:.6s"></div> GDPR Compliant</div>
+    <div class="tc-badge"><div class="tc-badge-dot" style="animation-delay:1.2s"></div> SOC 2 Certified</div>
+  </div>
+
+</div>

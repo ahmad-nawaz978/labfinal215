@@ -1,0 +1,262 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Material Symbols */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TrustCom Auth Pages — Clean Light SaaS Theme
+   Used by: signup.html, login.html
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  --tc-primary: #4f46e5; /* Indigo 600 */
+  --tc-primary-hover: #4338ca; /* Indigo 700 */
+  --tc-bg: #f8fafc; /* Slate 50 */
+  --tc-card-bg: #ffffff;
+  --tc-border: #e2e8f0; /* Slate 200 */
+  --tc-text-main: #0f172a; /* Slate 900 */
+  --tc-text-muted: #64748b; /* Slate 500 */
+  --tc-error: #ef4444;
+  --tc-success: #10b981;
+  --tc-radius: 16px;
+  --tc-shadow: 0 10px 40px -10px rgba(0,0,0,0.1);
+}
+
+.tc-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: var(--tc-bg);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle background accent for auth pages */
+.tc-page::before {
+  content: '';
+  position: absolute;
+  top: -20%; left: -10%;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(79, 70, 229, 0.05) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.tc-page::after {
+  content: '';
+  position: absolute;
+  bottom: -20%; right: -10%;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.05) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.tc-logo {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 32px; z-index: 10;
+  text-decoration: none;
+}
+.tc-logo-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: linear-gradient(135deg, #4f46e5, #8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+}
+.tc-logo-icon svg { width: 24px; height: 24px; fill: white; }
+.tc-logo-name {
+  font-size: 28px; font-weight: 800;
+  color: var(--tc-text-main);
+  letter-spacing: -0.5px;
+}
+
+.tc-card {
+  width: 100%; max-width: 440px;
+  background: var(--tc-card-bg);
+  border: 1px solid var(--tc-border);
+  border-radius: 24px;
+  padding: 40px 36px;
+  box-shadow: var(--tc-shadow);
+  z-index: 10; position: relative;
+}
+
+.tc-card-header { text-align: center; margin-bottom: 32px; }
+.tc-card-title {
+  font-size: 28px; font-weight: 800;
+  color: var(--tc-text-main);
+  margin-bottom: 8px; letter-spacing: -0.5px;
+}
+.tc-card-sub { font-size: 15px; color: var(--tc-text-muted); }
+
+.tc-form { display: flex; flex-direction: column; gap: 0; }
+.tc-field { margin-bottom: 20px; }
+
+.tc-label {
+  display: block; font-size: 13px; font-weight: 600;
+  color: var(--tc-text-muted); margin-bottom: 8px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.tc-input-wrap { position: relative; }
+.tc-input {
+  width: 100%; padding: 14px 16px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  color: var(--tc-text-main);
+  font-size: 15px;
+  transition: all 0.2s;
+  outline: none;
+}
+.tc-input::placeholder { color: #94a3b8; }
+.tc-input:focus { border-color: var(--tc-primary); background: #ffffff; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1); }
+.tc-input.tc-valid { border-color: var(--tc-success); }
+.tc-input.tc-invalid { border-color: var(--tc-error); }
+
+.tc-eye-btn {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; color: #94a3b8;
+}
+.tc-eye-btn:hover { color: var(--tc-text-main); }
+
+.tc-hint { font-size: 13px; margin-top: 6px; min-height: 16px; }
+.tc-hint-err { color: var(--tc-error); }
+.tc-hint-ok { color: var(--tc-success); }
+
+.tc-btn {
+  width: 100%; padding: 16px;
+  background: var(--tc-primary);
+  border: none; border-radius: 12px;
+  color: white; font-size: 16px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.tc-btn:hover:not(:disabled) { background: var(--tc-primary-hover); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35); }
+.tc-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.tc-divider {
+  display: flex; align-items: center; gap: 14px;
+  margin: 24px 0; color: var(--tc-text-muted); font-size: 14px;
+}
+.tc-divider::before, .tc-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--tc-border);
+}
+
+.tc-signin-row { text-align: center; font-size: 14px; color: var(--tc-text-muted); margin-top: 16px; }
+.tc-signin-row a { color: var(--tc-primary); font-weight: 600; text-decoration: none; margin-left: 6px; }
+.tc-signin-row a:hover { text-decoration: underline; }
+
+.tc-badges {
+  display: flex; justify-content: center; gap: 16px; margin-top: 32px;
+}
+.tc-badge { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--tc-text-muted); font-weight: 500; }
+.tc-badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tc-success); }
+
+.tc-spin { animation: tcSpin 1s linear infinite; }
+@keyframes tcSpin { to { transform: rotate(360deg); } }
+
+/* ── floating orbs (subtle background accents on auth pages) ── */
+.orb {
+  position: fixed; border-radius: 50%;
+  filter: blur(80px); pointer-events: none; z-index: 0;
+  animation: orbFloat 18s ease-in-out infinite;
+}
+.orb1 { width: 380px; height: 380px; top: -80px; left: -80px; background: rgba(79, 70, 229, 0.08); animation-delay: 0s; }
+.orb2 { width: 280px; height: 280px; bottom: -60px; right: -40px; background: rgba(139, 92, 246, 0.08); animation-delay: -7s; }
+.orb3 { width: 200px; height: 200px; top: 45%; left: 65%; background: rgba(99, 102, 241, 0.05); animation-delay: -3s; }
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0); }
+  33%       { transform: translate(20px, -15px); }
+  66%       { transform: translate(-10px, 20px); }
+}
+
+/* ── checkbox row ── */
+.tc-agree-row {
+  display: flex; align-items: flex-start; gap: 12px; margin: 8px 0 20px;
+}
+.tc-check {
+  flex-shrink: 0; width: 22px; height: 22px;
+  border: 2px solid #cbd5e1; border-radius: 6px;
+  cursor: pointer; position: relative;
+  background: #fff;
+  transition: all 0.2s ease;
+  display: flex; align-items: center; justify-content: center;
+}
+.tc-check.tc-checked {
+  background: var(--tc-primary);
+  border-color: var(--tc-primary);
+}
+.tc-agree-text { font-size: 14px; color: var(--tc-text-muted); line-height: 1.6; }
+.tc-agree-text a { color: var(--tc-primary); text-decoration: none; font-weight: 600; }
+.tc-agree-text a:hover { text-decoration: underline; }
+
+/* ── forgot password ── */
+.tc-forgot {
+  font-size: 13px; font-weight: 600;
+  color: var(--tc-primary); text-decoration: none;
+}
+.tc-forgot:hover { text-decoration: underline; }
+
+/* ── phone input row ── */
+.tc-phone-row {
+  display: flex; align-items: center;
+  border: 1px solid #cbd5e1; border-radius: 12px;
+  background: #f8fafc; overflow: hidden;
+  transition: all 0.2s;
+}
+.tc-phone-row:focus-within {
+  border-color: var(--tc-primary);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+}
+.tc-phone-prefix {
+  padding: 14px 12px 14px 16px;
+  font-size: 15px; font-weight: 600;
+  color: var(--tc-text-muted);
+  border-right: 1px solid #e2e8f0;
+  white-space: nowrap; background: transparent;
+}
+.tc-phone-input {
+  flex: 1; padding: 14px 16px;
+  border: none !important; border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 15px; color: var(--tc-text-main); outline: none;
+}
+.tc-country-select {
+  appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+  padding-right: 36px;
+}
+
+/* ── alert messages ── */
+.tc-alert {
+  display: flex; align-items: center; gap: 8px;
+  border-radius: 12px; padding: 12px 16px;
+  font-size: 14px; margin-bottom: 16px; font-weight: 500;
+}
+.tc-alert-err {
+  background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;
+}
+.tc-alert-ok {
+  background: #f0fdf4; border: 1px solid #bbf7d0; color: #16a34a;
+}
+
+/* ── button arrow ── */
+.tc-btn-arrow { font-size: 18px; transition: transform 0.2s; }
+.tc-btn:hover:not(:disabled) .tc-btn-arrow { transform: translateX(4px); }

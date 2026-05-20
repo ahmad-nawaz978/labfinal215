@@ -1,0 +1,650 @@
+<div class="flex min-h-screen bg-[#f7f9fb] text-[#191c1e]">
+  @if (!isGuest()) {
+    <app-sidebar></app-sidebar>
+  }
+
+  <div class="flex flex-col flex-1" [class.md:ml-64]="!isGuest()">
+    @if (isGuest()) {
+      <header class="sticky top-0 z-30 bg-white border-b border-[#e2e8f0] h-16 flex items-center justify-between px-6 shadow-sm">
+        <div class="flex items-center gap-3">
+          <a routerLink="/" class="flex items-center gap-2 text-[#004ac6] font-bold text-lg">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1;">security</span>
+            TrustCom
+          </a>
+          <div class="w-px h-5 bg-[#c3c6d7]"></div>
+          <button (click)="router.navigate(['/users-preview'])" class="text-sm text-[#434655] hover:text-[#004ac6] flex items-center gap-1 transition-colors">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+            Back
+          </button>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-[#737686] bg-[#fef9c3] border border-[#fde68a] px-3 py-1 rounded-full font-semibold hidden sm:block">👁 Read-only</span>
+          <a routerLink="/login" class="px-4 py-2 border border-[#c3c6d7] text-[#434655] text-sm font-semibold rounded-xl hover:bg-[#f2f4f6] transition-all">Sign In</a>
+          <a routerLink="/signup" class="px-4 py-2 bg-[#004ac6] text-white text-sm font-semibold rounded-xl hover:bg-[#2563eb] transition-all">Sign Up Free</a>
+        </div>
+      </header>
+    } @else {
+      <app-topnav></app-topnav>
+    }
+
+    <main class="flex-1 p-6 max-w-[1100px] mx-auto w-full">
+
+      <!-- Page Header -->
+      <div class="mb-6">
+        <button (click)="router.navigate(['-1'])" onclick="history.back()"
+          class="flex items-center gap-1 text-sm text-[#434655] hover:text-[#004ac6] transition-colors mb-3">
+          <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+          Back
+        </button>
+        @if (!loading() && profile()) {
+          <h1 class="text-[32px] font-bold text-[#191c1e] leading-tight">
+            {{ isOwnProfile() ? 'My Profile' : profile()!.full_name + "'s Profile" }}
+          </h1>
+          <p class="text-sm text-[#434655] mt-1">
+            {{ isOwnProfile() ? 'Your public profile visible to other committee members.' : 'Public profile of this committee member.' }}
+          </p>
+        }
+      </div>
+
+      <!-- Loading -->
+      @if (loading()) {
+        <div class="bg-white rounded-2xl border border-[#c3c6d7] p-8 animate-pulse mb-6">
+          <div class="h-24 bg-[#e6e8ea] rounded-xl mb-6"></div>
+          <div class="flex items-center gap-6">
+            <div class="w-20 h-20 rounded-full bg-[#e6e8ea]"></div>
+            <div class="flex-1 space-y-3">
+              <div class="h-6 bg-[#e6e8ea] rounded w-1/3"></div>
+              <div class="h-4 bg-[#e6e8ea] rounded w-1/2"></div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Error -->
+      @if (errorMsg() && !loading()) {
+        <div class="flex items-center gap-3 bg-[#ffdad6] border border-[#ba1a1a] text-[#ba1a1a] rounded-2xl px-5 py-4 text-sm mb-6">
+          <span class="material-symbols-outlined">error</span>
+          {{ errorMsg() }}
+        </div>
+      }
+
+      @if (!loading() && profile()) {
+
+        <!-- Profile Header Card -->
+        <section class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm mb-6 overflow-hidden">
+          <div class="h-24 bg-gradient-to-r from-[#004ac6] to-[#2563eb]"></div>
+
+          <div class="px-8 pb-8">
+            <!-- Avatar + Actions -->
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 -mt-10 mb-6">
+              <div class="relative w-20 h-20">
+                <div class="w-20 h-20 rounded-full bg-[#004ac6] border-4 border-white shadow-lg flex items-center justify-center">
+                  <span class="text-2xl font-bold text-white">{{ getInitials(profile()!.full_name) }}</span>
+                </div>
+                @if (isVerified()) {
+                  <div class="absolute -bottom-1 -right-1 bg-[#28a745] text-white p-1 rounded-full shadow-md">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">verified</span>
+                  </div>
+                }
+              </div>
+
+              <!-- Actions — only contact buttons for other users, edit for own -->
+              <div class="flex gap-3 flex-wrap">
+                @if (!isOwnProfile()) {
+                  <!-- Gmail -->
+                  <a [href]="'https://mail.google.com/mail/?view=cm&fs=1&to=' + profile()!.email" target="_blank"
+                    class="flex items-center gap-2 px-4 py-2 bg-white border border-[#c3c6d7] text-[#191c1e] text-sm font-semibold rounded-xl hover:bg-[#f2f4f6] transition-all">
+                    <svg class="w-5 h-5" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                      <path fill="#EA4335" d="M6 40h6V22.5L4 17v20c0 1.657 1.343 3 3 3z"/>
+                      <path fill="#34A853" d="M36 40h6c1.657 0 3-1.343 3-3V17l-9 5.5z"/>
+                      <path fill="#FBBC05" d="M36 10v12.5l9-5.5V11c0-3.314-3.791-5.2-6.4-3.2z"/>
+                      <path fill="#EA4335" d="M12 22.5V10l12 7.5 12-7.5v12.5L24 30z"/>
+                      <path fill="#C5221F" d="M4 11v6l8 5.5V10L9.6 7.8C6.991 5.8 4 7.686 4 11z"/>
+                    </svg>
+                    Gmail
+                  </a>
+                  <!-- WhatsApp -->
+                  @if (whatsappChatUrl()) {
+                    <a [href]="whatsappChatUrl()" target="_blank" rel="noopener"
+                      class="flex items-center gap-2 px-4 py-2 bg-[#25D366] text-white text-sm font-semibold rounded-xl hover:bg-[#1ebe5d] transition-all">
+                      <svg class="w-5 h-5" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="#fff" d="M24 4C13 4 4 13 4 24c0 3.6 1 7 2.7 9.9L4 44l10.4-2.7C17.2 43 20.5 44 24 44c11 0 20-9 20-20S35 4 24 4z"/>
+                        <path fill="#25D366" d="M24 6c-9.9 0-18 8.1-18 18 0 3.3.9 6.5 2.6 9.3L7 43l9.9-2.6C19.6 41.8 21.8 42.4 24 42.4c9.9 0 18-8.1 18-18S33.9 6 24 6z"/>
+                        <path fill="#fff" d="M35.2 29.5c-.5-1.3-2.9-2.5-3.4-2.7-.5-.2-.9-.3-1.3.3-.4.6-1.5 1.9-1.8 2.3-.3.4-.7.4-1.2.1-.5-.3-2.2-.8-4.2-2.6-1.5-1.4-2.6-3.1-2.9-3.6-.3-.5 0-.8.2-1.1.2-.2.5-.6.7-.9.2-.3.3-.5.4-.9.1-.4 0-.7-.1-1-.1-.3-1.3-3.1-1.8-4.3-.5-1.1-1-.9-1.3-.9h-1.1c-.4 0-1 .1-1.5.7-.5.6-2 2-2 4.8s2.1 5.6 2.4 6c.3.4 4.1 6.3 10 8.8 1.4.6 2.5 1 3.3 1.2 1.4.4 2.7.4 3.7.2 1.1-.2 3.4-1.4 3.9-2.7.5-1.3.5-2.4.3-2.7z"/>
+                      </svg>
+                      WhatsApp
+                    </a>
+                  } @else {
+                    <button type="button" disabled title="No WhatsApp number saved"
+                      class="flex items-center gap-2 px-4 py-2 bg-[#e6e8ea] text-[#737686] text-sm font-semibold rounded-xl cursor-not-allowed">
+                      <svg class="w-5 h-5 opacity-60" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="#fff" d="M24 4C13 4 4 13 4 24c0 3.6 1 7 2.7 9.9L4 44l10.4-2.7C17.2 43 20.5 44 24 44c11 0 20-9 20-20S35 4 24 4z"/>
+                        <path fill="#9ca3af" d="M24 6c-9.9 0-18 8.1-18 18 0 3.3.9 6.5 2.6 9.3L7 43l9.9-2.6C19.6 41.8 21.8 42.4 24 42.4c9.9 0 18-8.1 18-18S33.9 6 24 6z"/>
+                      </svg>
+                      WhatsApp unavailable
+                    </button>
+                  }
+                }
+                @if (isOwnProfile()) {
+                  <a routerLink="/profile"
+                    class="flex items-center gap-2 px-4 py-2 bg-[#f2f4f6] border border-[#c3c6d7] text-[#191c1e] text-sm font-semibold rounded-xl hover:bg-[#e6e8ea] transition-all">
+                    <span class="material-symbols-outlined text-[18px]">edit</span>
+                    Edit Profile
+                  </a>
+                }
+              </div>
+            </div>
+
+            <!-- Name + Stats -->
+            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
+              <div class="flex-1">
+                <div class="flex flex-wrap items-center gap-3 mb-2">
+                  <h2 class="text-2xl font-bold text-[#191c1e]">{{ profile()!.full_name }}</h2>
+                  <span class="bg-[#d0e1fb] text-[#004ac6] px-3 py-0.5 rounded-full text-xs font-semibold">Member</span>
+                  @if (isVerified()) {
+                    <span class="flex items-center gap-1 bg-[#1d4ed8] text-white px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                      <svg viewBox="0 0 24 24" fill="white" width="11" height="11"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                      Verified
+                    </span>
+                  }
+                  @if (isOwnProfile()) {
+                    <span class="bg-[#dbe1ff] text-[#004ac6] px-3 py-0.5 rounded-full text-xs font-semibold">You</span>
+                  }
+                  <span class="px-3 py-0.5 rounded-full text-xs font-bold"
+                    [style.color]="trustColor()"
+                    [style.background-color]="trustBg()">
+                    {{ trustEmoji() }} {{ trustLabel() }}
+                  </span>
+                </div>
+                <p class="text-sm text-[#737686] mb-1 flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[16px]">mail</span>
+                  {{ profile()!.email }}
+                </p>
+                @if (getMemberSince()) {
+                  <p class="text-sm text-[#737686] flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[16px]">calendar_today</span>
+                    Member since {{ getMemberSince() }}
+                  </p>
+                }
+              </div>
+
+              <!-- Stats -->
+              <div class="flex gap-6 sm:gap-8">
+                <div class="flex flex-col items-center">
+                  <span class="text-2xl font-bold text-[#004ac6]">{{ trustScore() }}</span>
+                  <span class="text-xs text-[#737686] uppercase tracking-wide mt-0.5">Trust Score</span>
+                </div>
+                <div class="w-px bg-[#c3c6d7]"></div>
+                <div class="flex flex-col items-center">
+                  <span class="text-2xl font-bold text-[#191c1e]">{{ committees().length }}</span>
+                  <span class="text-xs text-[#737686] uppercase tracking-wide mt-0.5">Committees</span>
+                </div>
+                <div class="w-px bg-[#c3c6d7]"></div>
+                <div class="flex flex-col items-center">
+                  <span class="text-2xl font-bold text-[#191c1e]">{{ reliabilityStats()?.score ?? 0 }}%</span>
+                  <span class="text-xs text-[#737686] uppercase tracking-wide mt-0.5">Payment Reliability</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bento Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+          <!-- Left Column -->
+          <div class="md:col-span-1 flex flex-col gap-6">
+
+            <!-- Account Info -->
+            <section class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm p-6">
+              <h3 class="text-base font-bold text-[#191c1e] mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#004ac6] text-[20px]">account_circle</span>
+                Account Info
+              </h3>
+              <div class="space-y-3">
+                <div class="flex flex-col gap-0.5">
+                  <span class="text-xs font-semibold text-[#737686] uppercase tracking-wide">Full Name</span>
+                  <span class="text-sm font-semibold text-[#191c1e]">{{ profile()!.full_name }}</span>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <span class="text-xs font-semibold text-[#737686] uppercase tracking-wide">Email</span>
+                  <span class="text-sm text-[#191c1e] break-all">{{ profile()!.email }}</span>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <span class="text-xs font-semibold text-[#737686] uppercase tracking-wide">Member Since</span>
+                  <span class="text-sm text-[#191c1e]">{{ getMemberSince() || '—' }}</span>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <span class="text-xs font-semibold text-[#737686] uppercase tracking-wide">Account Status</span>
+                  <span class="inline-flex items-center gap-1 text-sm font-semibold text-[#28a745]">
+                    <span class="w-2 h-2 rounded-full bg-[#28a745] inline-block"></span>
+                    Active
+                  </span>
+                </div>
+                @if (profile()!.phone) {
+                  <div class="flex flex-col gap-0.5">
+                    <span class="text-xs font-semibold text-[#737686] uppercase tracking-wide">Phone</span>
+                    <span class="text-sm text-[#191c1e]">{{ profile()!.phone }}</span>
+                  </div>
+                }
+                @if (profile()!.bio) {
+                  <div class="flex flex-col gap-0.5">
+                    <span class="text-xs font-semibold text-[#737686] uppercase tracking-wide">Bio</span>
+                    <span class="text-sm text-[#434655] leading-relaxed">{{ profile()!.bio }}</span>
+                  </div>
+                }
+                <!-- Edit button only for own profile -->
+                @if (isOwnProfile()) {
+                  <a routerLink="/profile"
+                    class="mt-2 w-full flex items-center justify-center gap-2 py-2 border border-[#c3c6d7] rounded-xl text-xs font-semibold text-[#434655] hover:bg-[#f2f4f6] transition-all">
+                    <span class="material-symbols-outlined text-[16px]">edit</span>
+                    Edit Info
+                  </a>
+                }
+              </div>
+            </section>
+
+            <!-- Committee History -->
+            <section class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm p-6">
+              <div class="flex items-center gap-3 mb-4">
+                <h3 class="text-base font-bold text-[#191c1e] flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[#004ac6] text-[20px]">groups</span>
+                  Committee History
+                </h3>
+                <span class="bg-[#dbe1ff] text-[#004ac6] text-xs font-bold px-2 py-0.5 rounded-full">{{ committees().length }}</span>
+              </div>
+              @if (committees().length === 0) {
+                <div class="text-center py-6 border border-dashed border-[#c3c6d7] rounded-xl bg-[#f8fafc]">
+                  <span class="material-symbols-outlined text-[#94a3b8] text-3xl">groups</span>
+                  <p class="text-sm font-semibold text-[#191c1e] mt-2">No committee history yet</p>
+                  <p class="text-xs text-[#737686] mt-1">Joined and completed committees will appear here.</p>
+                </div>
+              } @else {
+                <div class="space-y-3">
+                  @for (c of committees(); track c.id) {
+                    <div (click)="goToCommittee(c.id)"
+                      class="flex items-center gap-3 p-3 bg-[#f7f9fb] rounded-xl border border-[#f2f4f6] hover:border-[#004ac6] hover:bg-[#f7f9ff] cursor-pointer transition-all group">
+                      <div class="w-8 h-8 rounded-lg bg-[#dbe1ff] flex items-center justify-center flex-shrink-0">
+                        <span class="material-symbols-outlined text-[#004ac6] text-[16px]">groups</span>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-xs font-bold text-[#191c1e] group-hover:text-[#004ac6] truncate transition-colors">{{ c.name }}</p>
+                        <p class="text-[10px] text-[#737686]">Rs. {{ c.monthly_amount | number }} · {{ c.duration_months }}mo · {{ c.member_role || 'Member' }}</p>
+                      </div>
+                      <span class="material-symbols-outlined text-[#c3c6d7] text-[16px] group-hover:text-[#004ac6] transition-colors">chevron_right</span>
+                    </div>
+                  }
+                </div>
+              }
+            </section>
+          </div>
+
+          <!-- Right Column -->
+          <div class="md:col-span-2 flex flex-col gap-6">
+
+            <!-- Trust Score -->
+            <section class="bg-gradient-to-br from-[#004ac6] to-[#2563eb] rounded-2xl p-6 text-white shadow-sm">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-semibold opacity-80 uppercase tracking-wide mb-1">Trust Score</p>
+                  <div class="flex items-end gap-2">
+                    <span class="text-5xl font-bold">{{ trustScore() }}</span>
+                    <span class="text-lg opacity-70 mb-1">/ 100</span>
+                  </div>
+                  @if (hasTrustHistory()) {
+                    <p class="text-sm opacity-80 mt-2">
+                      Earned from verification, reviews, payments, and committee participation.
+                    </p>
+                  } @else {
+                    <p class="text-sm opacity-80 mt-2">New user — no trust history yet.</p>
+                  }
+                </div>
+                <div class="w-20 h-20 rounded-full border-4 border-white/30 flex items-center justify-center">
+                  <span class="material-symbols-outlined text-4xl" style="font-variation-settings:'FILL' 1;">verified_user</span>
+                </div>
+              </div>
+              <div class="mt-4 bg-white/20 rounded-full h-2 overflow-hidden">
+                <div class="bg-white h-full rounded-full transition-all duration-500"
+                  [style.width]="trustScore() + '%'"></div>
+              </div>
+            </section>
+
+            <!-- Trust Analytics -->
+            <section class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-[#191c1e] flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[#004ac6] text-[20px]">analytics</span>
+                  Public Trust Analytics
+                </h3>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold"
+                  [style.color]="trustColor()"
+                  [style.background-color]="trustBg()">
+                  {{ trustEmoji() }} {{ trustLabel() }}
+                </span>
+              </div>
+
+              @if (!hasTrustHistory()) {
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div class="rounded-xl border border-dashed border-[#c3c6d7] bg-[#f8fafc] p-4 text-center">
+                    <span class="material-symbols-outlined text-[#94a3b8] mb-2">groups</span>
+                    <p class="text-sm font-bold text-[#191c1e]">No Committees</p>
+                    <p class="text-xs text-[#737686] mt-1">Participation has not started.</p>
+                  </div>
+                  <div class="rounded-xl border border-dashed border-[#c3c6d7] bg-[#f8fafc] p-4 text-center">
+                    <span class="material-symbols-outlined text-[#94a3b8] mb-2">payments</span>
+                    <p class="text-sm font-bold text-[#191c1e]">No Payments</p>
+                    <p class="text-xs text-[#737686] mt-1">No installment history yet.</p>
+                  </div>
+                  <div class="rounded-xl border border-dashed border-[#c3c6d7] bg-[#f8fafc] p-4 text-center">
+                    <span class="material-symbols-outlined text-[#94a3b8] mb-2">rate_review</span>
+                    <p class="text-sm font-bold text-[#191c1e]">No Feedback</p>
+                    <p class="text-xs text-[#737686] mt-1">Reviews will appear publicly.</p>
+                  </div>
+                </div>
+              } @else if (trustBreakdown()) {
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+                  <div class="bg-[#f8fafc] rounded-xl p-3 border border-[#e2e8f0]">
+                    <p class="text-2xl font-bold text-[#004ac6]">{{ trustBreakdown()!.verificationPoints }}</p>
+                    <p class="text-[10px] text-[#64748b] font-semibold uppercase">Verification</p>
+                  </div>
+                  <div class="bg-[#f8fafc] rounded-xl p-3 border border-[#e2e8f0]">
+                    <p class="text-2xl font-bold text-[#f59e0b]">{{ trustBreakdown()!.reviewPoints }}</p>
+                    <p class="text-[10px] text-[#64748b] font-semibold uppercase">Feedback</p>
+                  </div>
+                  <div class="bg-[#f8fafc] rounded-xl p-3 border border-[#e2e8f0]">
+                    <p class="text-2xl font-bold text-[#15803d]">{{ trustBreakdown()!.paymentPoints }}</p>
+                    <p class="text-[10px] text-[#64748b] font-semibold uppercase">Payments</p>
+                  </div>
+                  <div class="bg-[#f8fafc] rounded-xl p-3 border border-[#e2e8f0]">
+                    <p class="text-2xl font-bold text-[#943700]">{{ trustBreakdown()!.participationPoints }}</p>
+                    <p class="text-[10px] text-[#64748b] font-semibold uppercase">Committees</p>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-semibold text-[#475569]">Overall Trust</span>
+                    <span class="font-bold" [style.color]="trustColor()">{{ trustScore() }}/100</span>
+                  </div>
+                  <div class="h-2 bg-[#e2e8f0] rounded-full overflow-hidden">
+                    <div class="h-full rounded-full transition-all" [style.width]="trustScore() + '%'" [style.background-color]="trustColor()"></div>
+                  </div>
+                </div>
+              }
+            </section>
+
+            <!-- Payment Reliability Card -->
+            @if (reliabilityStats()) {
+              <section class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm p-6">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-base font-bold text-[#191c1e] flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[#004ac6] text-[20px]" style="font-variation-settings:'FILL' 1;">payments</span>
+                    Payment Reliability
+                  </h3>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full"
+                    [style.color]="reliabilityStats()!.labelColor"
+                    [style.background-color]="reliabilityStats()!.labelBg">
+                    {{ reliabilityStats()!.emoji }} {{ reliabilityStats()!.label }}
+                  </span>
+                </div>
+                <!-- Score bar -->
+                <div class="mb-4">
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <span class="text-[#737686] font-semibold">Payment Reliability</span>
+                    <span class="font-bold text-[#191c1e]">{{ reliabilityStats()!.score }}%</span>
+                  </div>
+                  <div class="h-3 bg-[#e6e8ea] rounded-full overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-700"
+                      [style.width]="reliabilityStats()!.score + '%'"
+                      [style.background]="reliabilityStats()!.score >= 75 ? 'linear-gradient(90deg,#15803d,#22c55e)' : reliabilityStats()!.score >= 50 ? 'linear-gradient(90deg,#d97706,#f59e0b)' : 'linear-gradient(90deg,#ba1a1a,#ef4444)'">
+                    </div>
+                  </div>
+                </div>
+                <!-- Stats grid -->
+                @if (reliabilityStats()!.totalPayments > 0) {
+                  <div class="grid grid-cols-3 gap-2 mb-3">
+                    <div class="bg-[#d4edda] rounded-xl p-2.5 text-center">
+                      <p class="text-lg font-bold text-[#15803d]">{{ reliabilityStats()!.onTime }}</p>
+                      <p class="text-[10px] text-[#15803d] font-semibold">On Time ✅</p>
+                    </div>
+                    <div class="bg-[#fef9c3] rounded-xl p-2.5 text-center">
+                      <p class="text-lg font-bold text-[#854d0e]">{{ reliabilityStats()!.slightlyLate + reliabilityStats()!.late }}</p>
+                      <p class="text-[10px] text-[#854d0e] font-semibold">Late</p>
+                    </div>
+                    <div class="bg-[#ffdad6] rounded-xl p-2.5 text-center">
+                      <p class="text-lg font-bold text-[#ba1a1a]">{{ reliabilityStats()!.missed }}</p>
+                      <p class="text-[10px] text-[#ba1a1a] font-semibold">Missed</p>
+                    </div>
+                  </div>
+                  <p class="text-[10px] text-[#737686] text-center">
+                    Based on {{ reliabilityStats()!.totalPayments }} payment{{ reliabilityStats()!.totalPayments !== 1 ? 's' : '' }}
+                    · {{ reliabilityStats()!.totalPoints }}/{{ reliabilityStats()!.maxPoints }} pts
+                  </p>
+                } @else {
+                  <div class="rounded-xl border border-dashed border-[#c3c6d7] bg-[#f8fafc] p-5 text-center">
+                    <span class="material-symbols-outlined text-[#94a3b8] text-3xl mb-2">receipt_long</span>
+                    <p class="text-sm font-bold text-[#191c1e]">No payment history yet</p>
+                    <p class="text-xs text-[#737686] mt-1">Payment reliability will grow after committee installments are recorded.</p>
+                  </div>
+                }
+              </section>
+            }
+
+            <!-- Member Reviews -->
+            <section class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm p-6">
+              <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-3">
+                  <h3 class="text-base font-bold text-[#191c1e]">Member Reviews</h3>
+                  @if (reviews().length > 0) {
+                    <span class="bg-[#fef9c3] text-[#854d0e] text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[12px]" style="font-variation-settings:'FILL' 1;">star</span>
+                      {{ averageRating() }} · {{ reviews().length }} review{{ reviews().length !== 1 ? 's' : '' }}
+                    </span>
+                  }
+                </div>
+                <!-- Write review button — only for logged-in users viewing others' profiles -->
+                @if (!isOwnProfile() && !isGuest()) {
+                  <button (click)="openReviewForm()"
+                    class="flex items-center gap-1.5 px-3 py-1.5 bg-[#dbe1ff] text-[#004ac6] text-xs font-semibold rounded-lg hover:bg-[#004ac6] hover:text-white transition-all">
+                    <span class="material-symbols-outlined text-[14px]">rate_review</span>
+                    {{ myReview() ? 'Edit Review' : 'Write Review' }}
+                  </button>
+                }
+                @if (!isOwnProfile() && isGuest()) {
+                  <button (click)="guestGuard.requireAuth()"
+                    class="flex items-center gap-1.5 px-3 py-1.5 bg-[#f2f4f6] text-[#737686] text-xs font-semibold rounded-lg hover:bg-[#004ac6] hover:text-white transition-all">
+                    <span class="material-symbols-outlined text-[14px]">login</span>
+                    Sign In to Review
+                  </button>
+                }
+              </div>
+
+              <!-- Loading -->
+              @if (reviewsLoading()) {
+                <div class="flex items-center justify-center py-8">
+                  <svg class="animate-spin h-6 w-6 text-[#004ac6]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                  </svg>
+                </div>
+              }
+
+              <!-- Empty state -->
+              @if (!reviewsLoading() && reviews().length === 0) {
+                <div class="flex flex-col items-center justify-center py-10 text-center">
+                  <div class="w-12 h-12 bg-[#f2f4f6] rounded-full flex items-center justify-center mb-3">
+                    <span class="material-symbols-outlined text-[#737686]">rate_review</span>
+                  </div>
+                  <p class="text-sm font-semibold text-[#191c1e]">No reviews yet</p>
+                  <p class="text-xs text-[#737686] mt-1">Reviews will appear after committee interactions.</p>
+                  @if (!isOwnProfile() && !isGuest()) {
+                    <button (click)="openReviewForm()"
+                      class="mt-4 flex items-center gap-1.5 px-4 py-2 bg-[#004ac6] text-white text-xs font-semibold rounded-xl hover:bg-[#2563eb] transition-all">
+                      <span class="material-symbols-outlined text-[14px]">star</span>
+                      Be the first to review
+                    </button>
+                  }
+                  @if (!isOwnProfile() && isGuest()) {
+                    <button (click)="guestGuard.requireAuth()"
+                      class="mt-4 flex items-center gap-1.5 px-4 py-2 bg-[#f2f4f6] text-[#737686] text-xs font-semibold rounded-xl hover:bg-[#004ac6] hover:text-white transition-all">
+                      <span class="material-symbols-outlined text-[14px]">login</span>
+                      Sign In to Review
+                    </button>
+                  }
+                </div>
+              }
+
+              <!-- Reviews list -->
+              @if (!reviewsLoading() && reviews().length > 0) {
+                <div class="space-y-5">
+                  @for (review of reviews(); track review.id) {
+                    <div class="flex gap-4 pb-5 border-b border-[#f2f4f6] last:border-0 last:pb-0">
+                      <!-- Avatar -->
+                      <div class="w-10 h-10 rounded-full bg-[#004ac6] flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                        {{ review.reviewer_initials }}
+                      </div>
+                      <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                          <div class="flex items-center gap-2">
+                            <span class="text-sm font-semibold text-[#191c1e]">{{ review.reviewer_name }}</span>
+                            @if (review.reviewer_id === currentUserId()) {
+                              <span class="text-[10px] bg-[#dbe1ff] text-[#004ac6] px-1.5 py-0.5 rounded-full font-semibold">You</span>
+                            }
+                          </div>
+                          <span class="text-xs text-[#737686]">{{ formatTime(review.created_at) }}</span>
+                        </div>
+                        <!-- Stars -->
+                        <div class="flex items-center gap-0.5 mb-2">
+                          @for (star of [1,2,3,4,5]; track star) {
+                            <span class="material-symbols-outlined text-[16px]"
+                              [style.color]="star <= review.rating ? '#f59e0b' : '#e5e7eb'"
+                              style="font-variation-settings:'FILL' 1;">star</span>
+                          }
+                        </div>
+                        <p class="text-sm text-[#434655] leading-relaxed">{{ review.comment }}</p>
+                        <!-- Delete own review -->
+                        @if (review.reviewer_id === currentUserId()) {
+                          <div class="flex gap-3 mt-2">
+                            <button (click)="openReviewForm()" class="text-xs text-[#004ac6] hover:underline font-semibold">Edit</button>
+                            <button (click)="deleteReview()" class="text-xs text-[#ba1a1a] hover:underline font-semibold">Delete</button>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </section>
+
+          </div>
+        </div>
+      }
+
+    </main>
+  </div>
+</div>
+
+<!-- ── Write Review Modal ─────────────────────────────────────────────── -->
+@if (showReviewForm() && profile()) {
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+    (click)="closeReviewForm()">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-[#c3c6d7]"
+      (click)="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="flex items-center justify-between px-6 py-5 border-b border-[#f2f4f6]">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-[#fef9c3] rounded-xl flex items-center justify-center">
+            <span class="material-symbols-outlined text-[#854d0e] text-[20px]" style="font-variation-settings:'FILL' 1;">star</span>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-[#191c1e]">{{ myReview() ? 'Edit Review' : 'Write a Review' }}</h2>
+            <p class="text-xs text-[#737686]">{{ profile()!.full_name }}</p>
+          </div>
+        </div>
+        <button (click)="closeReviewForm()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#f2f4f6]">
+          <span class="material-symbols-outlined text-[20px] text-[#737686]">close</span>
+        </button>
+      </div>
+
+      <div class="px-6 py-5 flex flex-col gap-4">
+
+        <!-- Success -->
+        @if (reviewSuccess()) {
+          <div class="flex items-center gap-2 bg-[#d4edda] border border-[#28a745] text-[#155724] rounded-xl px-4 py-3 text-sm">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1;">check_circle</span>
+            Review submitted successfully!
+          </div>
+        }
+
+        <!-- Error -->
+        @if (reviewError()) {
+          <div class="flex items-center gap-2 bg-[#ffdad6] border border-[#ba1a1a] text-[#ba1a1a] rounded-xl px-4 py-3 text-sm">
+            <span class="material-symbols-outlined text-[18px]">error</span>
+            {{ reviewError() }}
+          </div>
+        }
+
+        <!-- Star Rating -->
+        <div>
+          <p class="text-xs font-semibold text-[#737686] uppercase tracking-wide mb-3">Your Rating</p>
+          <div class="flex items-center gap-2">
+            @for (star of [1,2,3,4,5]; track star) {
+              <button type="button"
+                (click)="setRating(star)"
+                (mouseenter)="setHover(star)"
+                (mouseleave)="clearHover()"
+                class="transition-transform hover:scale-125">
+                <span class="material-symbols-outlined text-[36px]"
+                  [style.color]="getStarFill(star) ? '#f59e0b' : '#e5e7eb'"
+                  style="font-variation-settings:'FILL' 1;">star</span>
+              </button>
+            }
+            @if (reviewRating > 0) {
+              <span class="text-sm font-semibold text-[#854d0e] ml-2">
+                {{ ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'][reviewRating] }}
+              </span>
+            }
+          </div>
+        </div>
+
+        <!-- Comment -->
+        <div>
+          <label class="block text-xs font-semibold text-[#737686] uppercase tracking-wide mb-2">
+            Your Comment <span class="text-[#ba1a1a]">*</span>
+          </label>
+          <textarea [(ngModel)]="reviewComment" rows="4"
+            placeholder="Share your experience with this committee member..."
+            class="w-full px-4 py-3 border border-[#c3c6d7] rounded-xl text-sm outline-none focus:border-[#004ac6] focus:ring-2 focus:ring-[#004ac6]/10 resize-none transition-all"
+            maxlength="500">
+          </textarea>
+          <p class="text-[10px] text-[#737686] mt-1 text-right">{{ reviewComment.length }}/500</p>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-3">
+          <button (click)="closeReviewForm()"
+            class="flex-1 py-3 border border-[#c3c6d7] text-[#434655] text-sm font-semibold rounded-xl hover:bg-[#f2f4f6] transition-all">
+            Cancel
+          </button>
+          <button (click)="submitReview()"
+            [disabled]="reviewSubmitting() || reviewRating === 0 || reviewComment.trim().length < 5"
+            class="flex-1 flex items-center justify-center gap-2 py-3 bg-[#004ac6] text-white text-sm font-semibold rounded-xl hover:bg-[#2563eb] transition-all disabled:opacity-50">
+            @if (reviewSubmitting()) {
+              <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+              </svg>
+              Submitting...
+            } @else {
+              <span class="material-symbols-outlined text-[18px]">send</span>
+              {{ myReview() ? 'Update Review' : 'Submit Review' }}
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Sign-in popup for guests -->
+<app-sign-in-popup></app-sign-in-popup>

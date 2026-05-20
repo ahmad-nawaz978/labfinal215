@@ -1,0 +1,368 @@
+<div class="flex min-h-screen bg-[#f7f9fb] text-[#191c1e]">
+
+  <!-- Sidebar — only for logged-in users -->
+  @if (!isGuest()) {
+    <app-sidebar></app-sidebar>
+  }
+
+  <div class="flex flex-col flex-1" [class.md:ml-64]="!isGuest()">
+
+    <!-- Guest header -->
+    @if (isGuest()) {
+      <header class="sticky top-0 z-30 bg-white border-b border-[#e2e8f0] h-16 flex items-center justify-between px-6 shadow-sm">
+        <div class="flex items-center gap-3">
+          <a routerLink="/" class="flex items-center gap-2 text-[#004ac6] font-bold text-lg">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1;">security</span>
+            TrustCom
+          </a>
+          <div class="w-px h-5 bg-[#c3c6d7]"></div>
+          <span class="text-sm font-semibold text-[#191c1e]">Browse Committees</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-[#737686] bg-[#fef9c3] border border-[#fde68a] px-3 py-1 rounded-full font-semibold hidden sm:block">
+            👁 Read-only — Sign in to join
+          </span>
+          <a routerLink="/login" class="px-4 py-2 border border-[#c3c6d7] text-[#434655] text-sm font-semibold rounded-xl hover:bg-[#f2f4f6] transition-all">
+            Sign In
+          </a>
+          <a routerLink="/signup" class="px-4 py-2 bg-[#004ac6] text-white text-sm font-semibold rounded-xl hover:bg-[#2563eb] transition-all">
+            Sign Up Free
+          </a>
+        </div>
+      </header>
+    } @else {
+      <app-topnav></app-topnav>
+    }
+
+    <div class="flex flex-col lg:flex-row flex-grow max-w-[1440px] mx-auto w-full p-6 gap-6">
+
+      <!-- ── Filter Sidebar ──────────────────────────────────────────── -->
+      <aside class="w-full lg:w-72 flex flex-col gap-6 flex-shrink-0">
+        <div class="bg-white p-6 rounded-2xl border border-[#c3c6d7] shadow-sm">
+          <h2 class="text-lg font-bold text-[#191c1e] mb-6">Filters</h2>
+          <div class="flex flex-col gap-6">
+
+            <!-- Search -->
+            <div>
+              <label class="text-sm font-semibold text-[#191c1e] block mb-2">Search</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#737686] text-[18px]">search</span>
+                <input
+                  type="text"
+                  [value]="searchQuery()"
+                  (input)="onSearch($any($event.target).value)"
+                  placeholder="Name or description..."
+                  class="w-full h-10 pl-9 pr-3 border border-[#c3c6d7] rounded-xl text-sm outline-none focus:border-[#004ac6] focus:ring-2 focus:ring-[#004ac6]/10 transition-all"
+                />
+              </div>
+            </div>
+
+            <!-- Amount Range -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label class="text-sm font-semibold text-[#191c1e]">Max Monthly</label>
+                <span class="text-xs font-bold text-[#004ac6]">Rs. {{ amountFilter() | number }}</span>
+              </div>
+              <input
+                type="range"
+                [min]="0"
+                [max]="maxAmount()"
+                [value]="amountFilter()"
+                (input)="onAmountChange(+$any($event.target).value)"
+                class="w-full h-2 bg-[#e0e3e5] rounded-lg appearance-none cursor-pointer accent-[#004ac6]"
+              />
+              <div class="flex justify-between mt-1">
+                <span class="text-xs text-[#737686]">Rs. 0</span>
+                <span class="text-xs text-[#737686]">Rs. {{ maxAmount() | number }}</span>
+              </div>
+            </div>
+
+            <button
+              (click)="resetFilters()"
+              class="w-full py-3 bg-[#505f76] text-white rounded-xl text-sm font-semibold hover:opacity-90 transition-colors">
+              Reset Filters
+            </button>
+          </div>
+        </div>
+
+        <!-- Promo Card -->
+        <div class="bg-[#004ac6] rounded-2xl p-6 text-white shadow-lg overflow-hidden relative">
+          <div class="relative z-10">
+            <h3 class="text-lg font-bold mb-2">Premium Tiers</h3>
+            <p class="text-sm opacity-90 mb-4">Unlock high-limit committees with advanced escrow protection.</p>
+            <button class="bg-white text-[#004ac6] px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#dbe1ff] transition-colors">
+              Upgrade Now
+            </button>
+          </div>
+          <div class="absolute -right-8 -bottom-8 w-32 h-32 bg-[#003ea8] opacity-20 rounded-full"></div>
+        </div>
+      </aside>
+
+      <!-- ── Main Grid ───────────────────────────────────────────────── -->
+      <div class="flex-grow min-w-0">
+
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-[#191c1e]">Browse Committees</h1>
+            @if (!loading()) {
+              <p class="text-sm text-[#737686] mt-0.5">
+                {{ filteredCommittees().length }} committee{{ filteredCommittees().length !== 1 ? 's' : '' }} available
+              </p>
+            }
+          </div>
+          <button
+            (click)="isGuest() ? guestGuard.requireAuth() : goToCreate()"
+            class="flex items-center gap-2 px-4 py-2.5 bg-[#004ac6] text-white text-sm font-semibold rounded-xl hover:bg-[#2563eb] transition-all shadow-sm">
+            <span class="material-symbols-outlined text-[18px]">{{ isGuest() ? 'login' : 'add' }}</span>
+            {{ isGuest() ? 'Sign In' : 'Create' }}
+          </button>
+        </div>
+
+        <!-- Error -->
+        @if (errorMsg()) {
+          <div class="flex items-center gap-3 bg-[#ffdad6] border border-[#ba1a1a] text-[#ba1a1a] rounded-2xl px-5 py-4 mb-6 text-sm">
+            <span class="material-symbols-outlined">error</span>
+            {{ errorMsg() }}
+          </div>
+        }
+
+        <!-- Loading skeletons -->
+        @if (loading()) {
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            @for (i of [1,2,3,4,5,6]; track i) {
+              <div class="bg-white rounded-2xl border border-[#c3c6d7] p-6 shadow-sm animate-pulse">
+                <div class="h-32 bg-[#e6e8ea] rounded-xl mb-4"></div>
+                <div class="h-4 bg-[#e6e8ea] rounded w-3/4 mb-2"></div>
+                <div class="h-3 bg-[#e6e8ea] rounded w-1/2 mb-4"></div>
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                  <div class="h-8 bg-[#e6e8ea] rounded"></div>
+                  <div class="h-8 bg-[#e6e8ea] rounded"></div>
+                </div>
+                <div class="h-10 bg-[#e6e8ea] rounded-xl"></div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Empty state -->
+        @if (!loading() && filteredCommittees().length === 0 && !errorMsg()) {
+          <div class="bg-white rounded-2xl border-2 border-dashed border-[#c3c6d7] p-16 flex flex-col items-center justify-center text-center">
+            <div class="w-16 h-16 bg-[#dbe1ff] rounded-2xl flex items-center justify-center mb-4">
+              <span class="material-symbols-outlined text-[#004ac6] text-3xl">search_off</span>
+            </div>
+            <h3 class="text-lg font-bold text-[#191c1e] mb-2">No committees found</h3>
+            <p class="text-sm text-[#737686] mb-6 max-w-xs">
+              @if (searchQuery()) {
+                No results for "{{ searchQuery() }}". Try a different search or reset filters.
+              } @else {
+                No committees have been created yet. Be the first to start one!
+              }
+            </p>
+            <button
+              (click)="goToCreate()"
+              class="flex items-center gap-2 px-6 py-3 bg-[#004ac6] text-white text-sm font-semibold rounded-xl hover:bg-[#2563eb] transition-all">
+              <span class="material-symbols-outlined text-[18px]">add_circle</span>
+              Create a Committee
+            </button>
+          </div>
+        }
+
+        <!-- Committee Cards -->
+        @if (!loading() && filteredCommittees().length > 0) {
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+            @for (c of filteredCommittees(); track c.id) {
+              <div class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm hover:shadow-md transition-all group overflow-hidden flex flex-col">
+
+                <!-- Card Banner -->
+                <div class="h-28 bg-gradient-to-br from-[#004ac6] to-[#2563eb] relative flex items-end p-4">
+                  <!-- Owner badge -->
+                  @if (isOwner(c)) {
+                    <span class="absolute top-3 right-3 bg-white/90 text-[#004ac6] text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[12px]">verified_user</span> Your Committee
+                    </span>
+                  }
+                  <!-- Status badge -->
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border"
+                    [style.background-color]="getStatusBadge(c).bg"
+                    [style.color]="getStatusBadge(c).color"
+                    style="border-color: currentColor; opacity: 0.9">
+                    {{ c.status }}
+                  </span>
+                </div>
+
+                <!-- Card Body -->
+                <div class="p-5 flex flex-col flex-grow">
+                  <h3 class="text-base font-bold text-[#191c1e] mb-1 group-hover:text-[#004ac6] transition-colors">
+                    {{ c.name }}
+                  </h3>
+                  <p class="text-xs text-[#737686] mb-4 line-clamp-2 flex-grow">{{ c.description }}</p>
+
+                  <!-- Stats -->
+                  <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div class="bg-[#f2f4f6] rounded-xl p-3">
+                      <p class="text-[10px] font-semibold text-[#737686] uppercase tracking-wide">Monthly</p>
+                      <p class="text-sm font-bold text-[#004ac6]">Rs. {{ c.monthly_amount | number }}</p>
+                    </div>
+                    <div class="bg-[#f2f4f6] rounded-xl p-3">
+                      <p class="text-[10px] font-semibold text-[#737686] uppercase tracking-wide">Duration</p>
+                      <p class="text-sm font-bold text-[#191c1e]">{{ c.max_members }} mo</p>
+                    </div>
+                  </div>
+
+                  <!-- Slots progress -->
+                  <div class="mb-4">
+                    <div class="flex justify-between items-center mb-1.5">
+                      <span class="text-xs text-[#737686]">Slots available</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                        [style.background-color]="getSlotStyle(c).bg"
+                        [style.color]="getSlotStyle(c).color">
+                        {{ getSlotLabel(c) }}
+                      </span>
+                    </div>
+                    <div class="w-full h-1.5 bg-[#e6e8ea] rounded-full overflow-hidden">
+                      <div class="bg-[#004ac6] h-full rounded-full" 
+                        [style.width.%]="c.max_members > 0 ? ((c.slots_used || 0) / c.max_members * 100) : 0"></div>
+                    </div>
+                    <p class="text-[10px] text-[#737686] mt-1">
+                      {{ c.slots_used || 0 }} / {{ c.max_members }} slots used
+                      @if (c.has_partial_slot) {
+                        <span class="text-[#c2410c] font-semibold">(0.5 slot available)</span>
+                      }
+                    </p>
+                  </div>
+
+                  <!-- Total pool -->
+                  <div class="flex items-center justify-between bg-[#f7f9ff] border border-[#dbe1ff] rounded-xl px-3 py-2 mb-4">
+                    <span class="text-xs text-[#737686]">Total pool</span>
+                    <span class="text-xs font-bold text-[#004ac6]">
+                      Rs. {{ (c.monthly_amount * c.max_members * c.max_members) | number }}
+                    </span>
+                  </div>
+
+                  <!-- Action -->
+                  @if (isOwner(c)) {
+                    <div class="flex gap-2">
+                      <button (click)="viewDetails(c)"
+                        class="flex-1 py-2.5 bg-[#f2f4f6] border border-[#c3c6d7] text-[#434655] rounded-xl text-sm font-semibold hover:bg-[#e6e8ea] transition-all flex items-center justify-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">info</span>View Details
+                      </button>
+                      <button [routerLink]="['/join-requests']"
+                        class="flex-1 py-2.5 bg-[#f2f4f6] border border-[#c3c6d7] text-[#434655] rounded-xl text-sm font-semibold hover:bg-[#e6e8ea] transition-all flex items-center justify-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">mark_email_unread</span>Requests
+                      </button>
+                    </div>
+                  } @else if (isGuest()) {
+                    <!-- Guest: read-only, show sign-in prompt -->
+                    <div class="flex gap-2">
+                      <button (click)="viewDetails(c)"
+                        class="flex-1 py-2.5 bg-[#f2f4f6] border border-[#c3c6d7] text-[#434655] rounded-xl text-sm font-semibold hover:bg-[#e6e8ea] transition-all flex items-center justify-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">info</span>Details
+                      </button>
+                      <button (click)="guestGuard.requireAuth()"
+                        class="flex-1 py-2.5 bg-[#004ac6] text-white rounded-xl text-sm font-semibold hover:bg-[#2563eb] transition-all flex items-center justify-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">login</span>Sign In to Join
+                      </button>
+                    </div>
+                  } @else {
+                    <!-- Non-owner action area -->
+                    @switch (getRequestState(c).status) {
+                      @case ('pending') {
+                        <div class="flex gap-2">
+                          <button (click)="viewDetails(c)"
+                            class="py-2.5 px-4 bg-white border border-[#c3c6d7] text-[#434655] rounded-xl text-sm font-semibold hover:bg-[#f2f4f6] transition-all flex items-center justify-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px]">info</span>Details
+                          </button>
+                          <div class="flex-1 py-2.5 bg-[#fef9c3] border border-[#fde68a] text-[#854d0e] rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 cursor-default">
+                            <span class="material-symbols-outlined text-[16px]">schedule</span>Pending
+                          </div>
+                        </div>
+                      }
+                      @case ('approved') {
+                        <div class="flex gap-2">
+                          <button (click)="viewDetails(c)"
+                            class="py-2.5 px-4 bg-white border border-[#c3c6d7] text-[#434655] rounded-xl text-sm font-semibold hover:bg-[#f2f4f6] transition-all flex items-center justify-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px]">info</span>Details
+                          </button>
+                          <div class="flex-1 py-2.5 bg-[#d4edda] border border-[#28a745] text-[#155724] rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 cursor-default">
+                            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1;">check_circle</span>Approved
+                          </div>
+                        </div>
+                      }
+                      @case ('rejected') {
+                        <div class="flex gap-2">
+                          <button (click)="viewDetails(c)"
+                            class="py-2.5 px-4 bg-white border border-[#c3c6d7] text-[#434655] rounded-xl text-sm font-semibold hover:bg-[#f2f4f6] transition-all flex items-center justify-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px]">info</span>Details
+                          </button>
+                          <div class="flex-1 py-2.5 bg-[#ffdad6] border border-[#ba1a1a] text-[#ba1a1a] rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 cursor-default">
+                            <span class="material-symbols-outlined text-[16px]">cancel</span>Rejected
+                          </div>
+                        </div>
+                      }
+                      @default {
+                        <!-- Row: Details + Join -->
+                        <div class="flex gap-2">
+                          <button (click)="viewDetails(c)"
+                            class="py-2.5 px-4 bg-white border border-[#c3c6d7] text-[#434655] rounded-xl text-sm font-semibold hover:bg-[#f2f4f6] transition-all flex items-center justify-center gap-1.5 flex-shrink-0">
+                            <span class="material-symbols-outlined text-[16px]">info</span>Details
+                          </button>
+                          <button
+                            (click)="joinCommittee(c, $event)"
+                            [disabled]="joiningId() === c.id || getSlotsLeft(c) === 0"
+                            class="flex-1 py-2.5 bg-[#004ac6] text-white rounded-xl text-sm font-semibold hover:opacity-90 transition-all flex items-center justify-center gap-1.5 disabled:opacity-60"
+                            [class.cursor-not-allowed]="getSlotsLeft(c) === 0">
+                            @if (joiningId() === c.id) {
+                              <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                              </svg>
+                            } @else if (getSlotsLeft(c) === 0) {
+                              <span class="material-symbols-outlined text-[16px]">block</span>
+                              Full
+                            } @else {
+                              <span class="material-symbols-outlined text-[16px]">group_add</span>
+                              Join
+                            }
+                          </button>
+                        </div>
+                      }
+                    }
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Create CTA card — only for logged-in users -->
+            @if (!isGuest()) {
+              <div
+                (click)="goToCreate()"
+                class="border-2 border-dashed border-[#c3c6d7] rounded-2xl flex flex-col items-center justify-center p-8 text-center group hover:bg-[#f7f9ff] hover:border-[#004ac6] transition-all cursor-pointer min-h-[280px]">
+                <div class="w-14 h-14 rounded-full bg-[#dbe1ff] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                  <span class="material-symbols-outlined text-[#004ac6] text-2xl">add</span>
+                </div>
+                <h3 class="text-sm font-bold text-[#191c1e]">Create a Committee</h3>
+                <p class="text-xs text-[#737686] mt-1">Start your own savings circle</p>
+              </div>
+            } @else {
+              <!-- Guest: sign-up CTA card -->
+              <div (click)="guestGuard.goToSignup()"
+                class="border-2 border-dashed border-[#004ac6] rounded-2xl flex flex-col items-center justify-center p-8 text-center group hover:bg-[#f7f9ff] transition-all cursor-pointer min-h-[280px]">
+                <div class="w-14 h-14 rounded-full bg-[#dbe1ff] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                  <span class="material-symbols-outlined text-[#004ac6] text-2xl">login</span>
+                </div>
+                <h3 class="text-sm font-bold text-[#004ac6]">Sign Up to Join</h3>
+                <p class="text-xs text-[#737686] mt-1">Create a free account to join or create committees</p>
+              </div>
+            }
+
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sign-in popup for guests -->
+<app-sign-in-popup></app-sign-in-popup>

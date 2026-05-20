@@ -1,0 +1,825 @@
+<div class="flex min-h-screen bg-[#f7f9fb] text-[#191c1e]">
+  <app-sidebar></app-sidebar>
+
+  <div class="flex flex-col flex-1 md:ml-64">
+    <app-topnav></app-topnav>
+
+    <main class="flex-1 p-6 max-w-[1100px] mx-auto w-full">
+
+      <!-- Page Header -->
+      <div class="mb-6">
+        <h1 class="text-[32px] font-bold text-[#191c1e] leading-tight">My Profile</h1>
+        <p class="text-sm text-[#434655] mt-1">Your public profile visible to other committee members.</p>
+      </div>
+
+      <!-- Profile Header Card -->
+      <section class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm mb-6 overflow-hidden">
+
+        <!-- Banner -->
+        <div class="h-24 bg-gradient-to-r from-[#004ac6] to-[#2563eb]"></div>
+
+        <div class="px-8 pb-8">
+          <!-- Avatar + Actions row -->
+          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 -mt-10 mb-6">
+
+            <!-- Avatar -->
+            <div class="relative w-20 h-20">
+              <div class="w-20 h-20 rounded-full bg-[#004ac6] border-4 border-white shadow-lg flex items-center justify-center">
+                <span class="text-2xl font-bold text-white">{{ initials() }}</span>
+              </div>
+              @if (verificationStatus === 'approved') {
+                <div class="absolute -bottom-1 -right-1 bg-[#28a745] text-white p-1 rounded-full shadow-md">
+                  <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">verified</span>
+                </div>
+              }
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-3">
+              <!-- Edit Profile -->
+              <button
+                (click)="openEditModal()"
+                class="flex items-center gap-2 px-4 py-2 bg-[#f2f4f6] border border-[#c3c6d7] text-[#191c1e] text-sm font-semibold rounded-xl hover:bg-[#e6e8ea] transition-all">
+                <span class="material-symbols-outlined text-[18px]">edit</span>
+                Edit Profile
+              </button>
+
+              <!-- Gmail -->
+              <button
+                (click)="shareViaGmail()"
+                title="Share via Gmail"
+                class="flex items-center gap-2 px-4 py-2 bg-white border border-[#c3c6d7] text-[#191c1e] text-sm font-semibold rounded-xl hover:bg-[#f2f4f6] transition-all">
+                <!-- Gmail SVG -->
+                <svg class="w-5 h-5" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path fill="#EA4335" d="M6 40h6V22.5L4 17v20c0 1.657 1.343 3 3 3z"/>
+                  <path fill="#34A853" d="M36 40h6c1.657 0 3-1.343 3-3V17l-9 5.5z"/>
+                  <path fill="#FBBC05" d="M36 10v12.5l9-5.5V11c0-3.314-3.791-5.2-6.4-3.2z"/>
+                  <path fill="#EA4335" d="M12 22.5V10l12 7.5 12-7.5v12.5L24 30z"/>
+                  <path fill="#C5221F" d="M4 11v6l8 5.5V10L9.6 7.8C6.991 5.8 4 7.686 4 11z"/>
+                </svg>
+                Gmail
+              </button>
+
+              <!-- WhatsApp -->
+              <button
+                (click)="shareViaWhatsApp()"
+                [disabled]="!whatsappChatUrl()"
+                title="Share via WhatsApp"
+                class="flex items-center gap-2 px-4 py-2 bg-[#25D366] text-white text-sm font-semibold rounded-xl hover:bg-[#1ebe5d] transition-all disabled:bg-[#e6e8ea] disabled:text-[#737686] disabled:cursor-not-allowed">
+                <!-- WhatsApp SVG -->
+                <svg class="w-5 h-5" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <path fill="#fff" d="M24 4C13 4 4 13 4 24c0 3.6 1 7 2.7 9.9L4 44l10.4-2.7C17.2 43 20.5 44 24 44c11 0 20-9 20-20S35 4 24 4z"/>
+                  <path fill="#25D366" d="M24 6c-9.9 0-18 8.1-18 18 0 3.3.9 6.5 2.6 9.3L7 43l9.9-2.6C19.6 41.8 21.8 42.4 24 42.4c9.9 0 18-8.1 18-18S33.9 6 24 6z"/>
+                  <path fill="#fff" d="M35.2 29.5c-.5-1.3-2.9-2.5-3.4-2.7-.5-.2-.9-.3-1.3.3-.4.6-1.5 1.9-1.8 2.3-.3.4-.7.4-1.2.1-.5-.3-2.2-.8-4.2-2.6-1.5-1.4-2.6-3.1-2.9-3.6-.3-.5 0-.8.2-1.1.2-.2.5-.6.7-.9.2-.3.3-.5.4-.9.1-.4 0-.7-.1-1-.1-.3-1.3-3.1-1.8-4.3-.5-1.1-1-.9-1.3-.9h-1.1c-.4 0-1 .1-1.5.7-.5.6-2 2-2 4.8s2.1 5.6 2.4 6c.3.4 4.1 6.3 10 8.8 1.4.6 2.5 1 3.3 1.2 1.4.4 2.7.4 3.7.2 1.1-.2 3.4-1.4 3.9-2.7.5-1.3.5-2.4.3-2.7z"/>
+                </svg>
+                {{ whatsappChatUrl() ? 'WhatsApp' : 'No WhatsApp' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Name + Info -->
+          <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center gap-3 mb-2">
+                <h2 class="text-2xl font-bold text-[#191c1e]">{{ displayName() }}</h2>
+                <span class="bg-[#d0e1fb] text-[#004ac6] px-3 py-0.5 rounded-full text-xs font-semibold">Member</span>
+                <!-- Verified Badge -->
+                @if (verificationStatus === 'approved') {
+                  <span class="flex items-center gap-1 bg-[#1d4ed8] text-white px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                    <svg viewBox="0 0 24 24" fill="white" width="11" height="11"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    Verified
+                  </span>
+                }
+                @if (verificationStatus === 'pending') {
+                  <span class="flex items-center gap-1 bg-[#d97706] text-white px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                    ⏳ Pending Verification
+                  </span>
+                }
+                <span class="px-3 py-0.5 rounded-full text-xs font-bold"
+                  [style.color]="trustColor()"
+                  [style.background-color]="trustBg()">
+                  {{ trustEmoji() }} {{ trustLabel() }}
+                </span>
+              </div>
+              <p class="text-sm text-[#737686] mb-1 flex items-center gap-1">
+                <span class="material-symbols-outlined text-[16px]">mail</span>
+                {{ email() }}
+              </p>
+              @if (memberSince()) {
+                <p class="text-sm text-[#737686] flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[16px]">calendar_today</span>
+                  Member since {{ memberSince() }}
+                </p>
+              }
+            </div>
+
+            <!-- Stats -->
+            <div class="flex gap-6 sm:gap-8">
+              <div class="flex flex-col items-center">
+                <span class="text-2xl font-bold text-[#004ac6]">{{ trustScore() }}</span>
+                <span class="text-xs text-[#737686] uppercase tracking-wide mt-0.5">Trust Score</span>
+              </div>
+              <div class="w-px bg-[#c3c6d7]"></div>
+              <div class="flex flex-col items-center">
+                <span class="text-2xl font-bold text-[#191c1e]">{{ trustBreakdown()?.approvedCommittees ?? 0 }}</span>
+                <span class="text-xs text-[#737686] uppercase tracking-wide mt-0.5">Committees</span>
+              </div>
+              <div class="w-px bg-[#c3c6d7]"></div>
+              <div class="flex flex-col items-center">
+                <span class="text-2xl font-bold text-[#191c1e]">{{ reliabilityStats()?.score ?? 0 }}%</span>
+                <span class="text-xs text-[#737686] uppercase tracking-wide mt-0.5">Payment Reliability</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bento Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- Left Column -->
+        <div class="md:col-span-1 flex flex-col gap-6">
+
+          <!-- Account Info -->
+          <section class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm p-6">
+            <h3 class="text-base font-bold text-[#191c1e] mb-4 flex items-center gap-2">
+              <span class="material-symbols-outlined text-[#004ac6] text-[20px]">account_circle</span>
+              Account Info
+            </h3>
+            <div class="space-y-3">
+              <div class="flex flex-col gap-0.5">
+                <span class="text-xs font-semibold text-[#737686] uppercase tracking-wide">Full Name</span>
+                <span class="text-sm font-semibold text-[#191c1e]">{{ displayName() }}</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="text-xs font-semibold text-[#737686] uppercase tracking-wide">Email</span>
+                <span class="text-sm text-[#191c1e] break-all">{{ email() }}</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="text-xs font-semibold text-[#737686] uppercase tracking-wide">Member Since</span>
+                <span class="text-sm text-[#191c1e]">{{ memberSince() || '—' }}</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="text-xs font-semibold text-[#737686] uppercase tracking-wide">Account Status</span>
+                <span class="inline-flex items-center gap-1 text-sm font-semibold text-[#28a745]">
+                  <span class="w-2 h-2 rounded-full bg-[#28a745] inline-block"></span>
+                  Active
+                </span>
+              </div>
+              @if (phone()) {
+                <div class="flex flex-col gap-0.5">
+                  <span class="text-xs font-semibold text-[#737686] uppercase tracking-wide">Phone</span>
+                  <span class="text-sm text-[#191c1e]">{{ phone() }}</span>
+                </div>
+              }
+              @if (bio()) {
+                <div class="flex flex-col gap-0.5">
+                  <span class="text-xs font-semibold text-[#737686] uppercase tracking-wide">Bio</span>
+                  <span class="text-sm text-[#434655] leading-relaxed">{{ bio() }}</span>
+                </div>
+              }
+              <button
+                (click)="openEditModal()"
+                class="mt-2 w-full flex items-center justify-center gap-2 py-2 border border-[#c3c6d7] rounded-xl text-xs font-semibold text-[#434655] hover:bg-[#f2f4f6] transition-all">
+                <span class="material-symbols-outlined text-[16px]">edit</span>
+                Edit Info
+              </button>
+            </div>
+          </section>
+
+          <!-- Verification Section -->
+          <section class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm p-6">
+            <h3 class="text-base font-bold text-[#191c1e] mb-4 flex items-center gap-2">
+              <span class="material-symbols-outlined text-[#1d4ed8] text-[20px]">verified_user</span>
+              Identity Verification
+            </h3>
+
+            <!-- Not applied yet -->
+            @if (verificationStatus === 'none') {
+              <div class="flex flex-col items-center text-center py-4 gap-3">
+                <div class="w-14 h-14 bg-[#dbe1ff] rounded-full flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[#004ac6] text-2xl">badge</span>
+                </div>
+                <div>
+                  <p class="text-sm font-semibold text-[#191c1e]">Get Verified</p>
+                  <p class="text-xs text-[#737686] mt-1">Boost trust with a blue verified badge beside your name.</p>
+                </div>
+                <button (click)="openVerifyModal()"
+                  class="w-full flex items-center justify-center gap-2 py-2.5 bg-[#1d4ed8] text-white text-sm font-semibold rounded-xl hover:bg-[#1e40af] transition-all">
+                  <span class="material-symbols-outlined text-[18px]">verified</span>
+                  Apply for Verification
+                </button>
+              </div>
+            }
+
+            <!-- Pending -->
+            @if (verificationStatus === 'pending') {
+              <div class="flex flex-col gap-3">
+                <div class="flex items-center gap-3 bg-[#fef9c3] border border-[#fde68a] rounded-xl px-4 py-3">
+                  <span class="text-xl">⏳</span>
+                  <div>
+                    <p class="text-sm font-bold text-[#854d0e]">Pending Review</p>
+                    <p class="text-xs text-[#854d0e]">Your verification is being reviewed by admin.</p>
+                  </div>
+                </div>
+                <p class="text-xs text-[#737686] text-center">You'll be notified once reviewed.</p>
+              </div>
+            }
+
+            <!-- Approved -->
+            @if (verificationStatus === 'approved') {
+              <div class="flex flex-col gap-3">
+                <div class="flex items-center gap-3 bg-[#d4edda] border border-[#28a745] rounded-xl px-4 py-3">
+                  <span class="w-8 h-8 bg-[#1d4ed8] rounded-full flex items-center justify-center flex-shrink-0">
+                    <svg viewBox="0 0 24 24" fill="white" width="14" height="14"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                  </span>
+                  <div>
+                    <p class="text-sm font-bold text-[#155724]">✅ Verified</p>
+                    <p class="text-xs text-[#155724]">Blue badge is now visible on your profile.</p>
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- Rejected -->
+            @if (verificationStatus === 'rejected') {
+              <div class="flex flex-col gap-3">
+                <div class="flex items-center gap-3 bg-[#ffdad6] border border-[#ba1a1a] rounded-xl px-4 py-3">
+                  <span class="material-symbols-outlined text-[#ba1a1a]">cancel</span>
+                  <div>
+                    <p class="text-sm font-bold text-[#ba1a1a]">Verification Rejected</p>
+                    @if (verification()?.rejection_reason) {
+                      <p class="text-xs text-[#ba1a1a]">{{ verification()!.rejection_reason }}</p>
+                    }
+                  </div>
+                </div>
+                <button (click)="openVerifyModal()"
+                  class="w-full flex items-center justify-center gap-2 py-2.5 bg-[#1d4ed8] text-white text-sm font-semibold rounded-xl hover:bg-[#1e40af] transition-all">
+                  Re-apply for Verification
+                </button>
+              </div>
+            }
+          </section>
+
+          <!-- Payment Methods -->
+          <section class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-[#191c1e] flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#004ac6] text-[20px]">add_card</span>
+                Payment Methods
+              </h3>
+              <a routerLink="/setup-payment"
+                class="text-xs font-semibold text-[#004ac6] hover:underline flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">edit</span>
+                Manage
+              </a>
+            </div>
+
+            @if (paymentMethods().length === 0) {
+              <div class="flex flex-col items-center py-6 text-center">
+                <span class="material-symbols-outlined text-[#c3c6d7] text-3xl mb-2">add_card</span>
+                <p class="text-xs text-[#737686]">No payment methods added yet.</p>
+                <a routerLink="/setup-payment"
+                  class="mt-2 text-xs font-semibold text-[#004ac6] hover:underline">Add one now</a>
+              </div>
+            } @else {
+              <div class="space-y-3">
+                @for (method of paymentMethods(); track method.id) {
+                  <div class="flex items-center gap-3 p-3 rounded-xl border"
+                    [class.border-[#004ac6]]="method.is_primary"
+                    [class.bg-[#f7f9ff]]="method.is_primary"
+                    [class.border-[#f2f4f6]]="!method.is_primary"
+                    [class.bg-[#f7f9fb]]="!method.is_primary">
+
+                    <!-- Icon -->
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                      [style.background-color]="getMethodInfo(method.method_type).bg">
+                      <span class="material-symbols-outlined text-[20px]"
+                        [style.color]="getMethodInfo(method.method_type).color">
+                        {{ getMethodInfo(method.method_type).icon }}
+                      </span>
+                    </div>
+
+                    <!-- Info -->
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-bold text-[#191c1e]">
+                          {{ getMethodInfo(method.method_type).label }}
+                        </span>
+                        @if (method.is_primary) {
+                          <span class="bg-[#004ac6] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
+                            <span class="material-symbols-outlined text-[10px]" style="font-variation-settings:'FILL' 1;">star</span>
+                            Primary
+                          </span>
+                        }
+                      </div>
+                      <p class="text-xs text-[#191c1e] font-semibold truncate">{{ method.account_title }}</p>
+                      <p class="text-xs text-[#737686] truncate">{{ method.account_number }}</p>
+                      @if (method.bank_name) {
+                        <p class="text-[10px] text-[#737686]">{{ method.bank_name }}</p>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </section>
+
+          <!-- Payment Reliability -->
+          <section class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-[#191c1e] flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#004ac6] text-[20px]">payments</span>
+                Payment Reliability
+              </h3>
+              @if (reliabilityStats()) {
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full"
+                  [style.color]="reliabilityStats()!.labelColor"
+                  [style.background-color]="reliabilityStats()!.labelBg">
+                  {{ reliabilityStats()!.emoji }} {{ reliabilityStats()!.label }}
+                </span>
+              }
+            </div>
+            @if (reliabilityStats() && reliabilityStats()!.totalPayments > 0) {
+              <div class="grid grid-cols-3 gap-2 mb-4">
+                <div class="bg-[#d4edda] rounded-xl p-2.5 text-center">
+                  <p class="text-lg font-bold text-[#15803d]">{{ reliabilityStats()!.onTime }}</p>
+                  <p class="text-[10px] text-[#15803d] font-semibold">On Time</p>
+                </div>
+                <div class="bg-[#fef9c3] rounded-xl p-2.5 text-center">
+                  <p class="text-lg font-bold text-[#854d0e]">{{ reliabilityStats()!.slightlyLate + reliabilityStats()!.late }}</p>
+                  <p class="text-[10px] text-[#854d0e] font-semibold">Late</p>
+                </div>
+                <div class="bg-[#ffdad6] rounded-xl p-2.5 text-center">
+                  <p class="text-lg font-bold text-[#ba1a1a]">{{ reliabilityStats()!.missed }}</p>
+                  <p class="text-[10px] text-[#ba1a1a] font-semibold">Missed</p>
+                </div>
+              </div>
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs font-semibold text-[#737686]">Payment Reliability</span>
+                <span class="text-xs font-bold text-[#004ac6]">{{ reliabilityStats()!.score }}%</span>
+              </div>
+              <div class="w-full bg-[#e6e8ea] h-1.5 rounded-full overflow-hidden">
+                <div class="bg-[#004ac6] h-full rounded-full" [style.width]="reliabilityStats()!.score + '%'"></div>
+              </div>
+            } @else {
+              <div class="flex flex-col items-center py-6 text-center border border-dashed border-[#c3c6d7] rounded-xl bg-[#f8fafc]">
+                <span class="material-symbols-outlined text-[#c3c6d7] text-3xl mb-2">receipt_long</span>
+                <p class="text-sm font-semibold text-[#191c1e]">No payment history yet</p>
+                <p class="text-xs text-[#737686] mt-1">Installments will appear here after committee activity.</p>
+              </div>
+            }
+          </section>
+        </div>
+
+        <!-- Right Column -->
+        <div class="md:col-span-2 flex flex-col gap-6">
+
+          <!-- Trust Score Card -->
+          <section class="bg-gradient-to-br from-[#004ac6] to-[#2563eb] rounded-2xl p-6 text-white shadow-sm">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-semibold opacity-80 uppercase tracking-wide mb-1">Your Trust Score</p>
+                <div class="flex items-end gap-2">
+                  <span class="text-5xl font-bold">{{ trustScore() }}</span>
+                  <span class="text-lg opacity-70 mb-1">/ 100</span>
+                </div>
+                @if (hasTrustHistory()) {
+                  <p class="text-sm opacity-80 mt-2">Based on {{ reviews().length }} review{{ reviews().length !== 1 ? 's' : '' }} · Avg {{ averageRating() }}/5 stars</p>
+                } @else {
+                  <p class="text-sm opacity-80 mt-2">New user — no trust history yet.</p>
+                }
+              </div>
+              <div class="w-20 h-20 rounded-full border-4 border-white/30 flex items-center justify-center">
+                <span class="material-symbols-outlined text-4xl" style="font-variation-settings:'FILL' 1;">verified_user</span>
+              </div>
+            </div>
+            <div class="mt-4 bg-white/20 rounded-full h-2 overflow-hidden">
+              <div class="bg-white h-full rounded-full transition-all duration-500" [style.width]="trustScore() + '%'"></div>
+            </div>
+          </section>
+
+          <!-- Member Reviews — Real data -->
+          <section class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm p-6">
+            <div class="flex items-center justify-between mb-5">
+              <div class="flex items-center gap-3">
+                <h3 class="text-base font-bold text-[#191c1e]">Member Reviews</h3>
+                @if (reviews().length > 0) {
+                  <span class="bg-[#fef9c3] text-[#854d0e] text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[12px]" style="font-variation-settings:'FILL' 1;">star</span>
+                    {{ averageRating() }} · {{ reviews().length }} review{{ reviews().length !== 1 ? 's' : '' }}
+                  </span>
+                }
+              </div>
+            </div>
+
+            @if (reviewsLoading()) {
+              <div class="flex items-center justify-center py-8">
+                <svg class="animate-spin h-6 w-6 text-[#004ac6]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                </svg>
+              </div>
+            } @else if (reviews().length === 0) {
+              <div class="flex flex-col items-center justify-center py-10 text-center">
+                <div class="w-12 h-12 bg-[#f2f4f6] rounded-full flex items-center justify-center mb-3">
+                  <span class="material-symbols-outlined text-[#737686]">rate_review</span>
+                </div>
+                <p class="text-sm font-semibold text-[#191c1e]">No reviews yet</p>
+                <p class="text-xs text-[#737686] mt-1">Reviews will appear after committee interactions.</p>
+              </div>
+            } @else {
+              <div class="space-y-5">
+                @for (review of reviews(); track review.id) {
+                  <div class="flex gap-4 pb-5 border-b border-[#f2f4f6] last:border-0 last:pb-0">
+                    <div class="w-10 h-10 rounded-full bg-[#004ac6] flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                      {{ review.reviewer_initials }}
+                    </div>
+                    <div class="flex-1">
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="text-sm font-semibold text-[#191c1e]">{{ review.reviewer_name }}</span>
+                        <span class="text-xs text-[#737686]">{{ formatTime(review.created_at) }}</span>
+                      </div>
+                      <div class="flex items-center gap-0.5 mb-2">
+                        @for (star of [1,2,3,4,5]; track star) {
+                          <span class="material-symbols-outlined text-[16px]"
+                            [style.color]="star <= review.rating ? '#f59e0b' : '#e5e7eb'"
+                            style="font-variation-settings:'FILL' 1;">star</span>
+                        }
+                      </div>
+                      <p class="text-sm text-[#434655] leading-relaxed">{{ review.comment }}</p>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ── Verification Modal ─────────────────────────────────────────────── -->
+@if (showVerifyModal()) {
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+    (click)="closeVerifyModal()">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-[#c3c6d7] max-h-[90vh] overflow-y-auto"
+      (click)="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="flex items-center justify-between px-6 py-5 border-b border-[#f2f4f6] sticky top-0 bg-white z-10">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-[#dbe1ff] rounded-xl flex items-center justify-center">
+            <span class="material-symbols-outlined text-[#1d4ed8] text-[20px]">verified_user</span>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-[#191c1e]">Apply for Verification</h2>
+            <p class="text-xs text-[#737686]">Step {{ verifyStep() }} of 2</p>
+          </div>
+        </div>
+        <button (click)="closeVerifyModal()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#f2f4f6]">
+          <span class="material-symbols-outlined text-[20px] text-[#737686]">close</span>
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="h-1 bg-[#f2f4f6]">
+        <div class="h-full bg-[#1d4ed8] transition-all duration-300"
+          [style.width]="verifyStep() === 1 ? '50%' : '100%'"></div>
+      </div>
+
+      <div class="px-6 py-5 flex flex-col gap-4">
+
+        <!-- Success -->
+        @if (verifySuccess()) {
+          <div class="flex flex-col items-center text-center py-8 gap-4">
+            <div class="w-16 h-16 bg-[#d4edda] rounded-full flex items-center justify-center">
+              <span class="material-symbols-outlined text-[#155724] text-3xl" style="font-variation-settings:'FILL' 1;">check_circle</span>
+            </div>
+            <div>
+              <p class="text-lg font-bold text-[#191c1e]">Submitted Successfully!</p>
+              <p class="text-sm text-[#737686] mt-1">Your verification is now pending admin review. You'll be notified once approved.</p>
+            </div>
+          </div>
+        }
+
+        <!-- Error -->
+        @if (verifyError() && !verifySuccess()) {
+          <div class="flex items-center gap-2 bg-[#ffdad6] border border-[#ba1a1a] text-[#ba1a1a] rounded-xl px-4 py-3 text-sm">
+            <span class="material-symbols-outlined text-[18px]">error</span>
+            {{ verifyError() }}
+          </div>
+        }
+
+        <!-- Step 1: Personal Info -->
+        @if (verifyStep() === 1 && !verifySuccess()) {
+          <div class="flex flex-col gap-4">
+            <p class="text-sm font-semibold text-[#191c1e]">Personal Information</p>
+
+            <!-- Full Name -->
+            <div>
+              <label class="block text-xs font-semibold text-[#737686] uppercase tracking-wide mb-1.5">
+                Full Name <span class="text-[#ba1a1a]">*</span>
+              </label>
+              <input type="text" [(ngModel)]="vFullName" placeholder="As on CNIC"
+                class="w-full px-4 py-3 border border-[#c3c6d7] rounded-xl text-sm outline-none focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/10 transition-all"/>
+            </div>
+
+            <!-- Phone -->
+            <div>
+              <label class="block text-xs font-semibold text-[#737686] uppercase tracking-wide mb-1.5">
+                Phone Number <span class="text-[#ba1a1a]">*</span>
+              </label>
+              <input type="tel" [(ngModel)]="vPhone" (input)="onPhoneInput()" placeholder="+92 300 1234567"
+                class="w-full px-4 py-3 border rounded-xl text-sm outline-none focus:ring-2 transition-all"
+                [class.border-[#ba1a1a]]="phoneError()"
+                [class.bg-[#fff5f5]]="phoneError()"
+                [class.border-[#c3c6d7]]="!phoneError()"
+                [class.focus:border-[#1d4ed8]]="!phoneError()"
+                [class.focus:ring-[#1d4ed8]/10]="!phoneError()"/>
+              @if (phoneError()) {
+                <p class="text-xs text-[#ba1a1a] mt-1 flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[12px]">error</span>
+                  {{ phoneError() }}
+                </p>
+              } @else {
+                <p class="text-[10px] text-[#737686] mt-1">International format with + and country code (8–15 digits).</p>
+              }
+            </div>
+
+            <!-- CNIC -->
+            <div>
+              <label class="block text-xs font-semibold text-[#737686] uppercase tracking-wide mb-1.5">
+                CNIC Number <span class="text-[#ba1a1a]">*</span>
+              </label>
+              <input type="text" [value]="vCnic" (input)="onCnicInput($event)"
+                placeholder="XXXXX-XXXXXXX-X" maxlength="15"
+                class="w-full px-4 py-3 border rounded-xl text-sm outline-none focus:ring-2 transition-all font-mono"
+                [class.border-[#ba1a1a]]="cnicError()"
+                [class.bg-[#fff5f5]]="cnicError()"
+                [class.border-[#c3c6d7]]="!cnicError()"
+                [class.focus:border-[#1d4ed8]]="!cnicError()"
+                [class.focus:ring-[#1d4ed8]/10]="!cnicError()"/>
+              @if (cnicError()) {
+                <p class="text-xs text-[#ba1a1a] mt-1 flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[12px]">error</span>
+                  {{ cnicError() }}
+                </p>
+              } @else {
+                <p class="text-[10px] text-[#737686] mt-1">13 digits — auto-formatted as XXXXX-XXXXXXX-X</p>
+              }
+            </div>
+
+            <!-- Bank Account Title (optional) -->
+            <div>
+              <label class="block text-xs font-semibold text-[#737686] uppercase tracking-wide mb-1.5">
+                Bank Account Title <span class="text-[#737686] font-normal">(optional)</span>
+              </label>
+              <input type="text" [(ngModel)]="vBankTitle" placeholder="e.g. Muhammad Ali"
+                class="w-full px-4 py-3 border border-[#c3c6d7] rounded-xl text-sm outline-none focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/10 transition-all"/>
+            </div>
+
+            <!-- Notes (optional) -->
+            <div>
+              <label class="block text-xs font-semibold text-[#737686] uppercase tracking-wide mb-1.5">
+                Additional Notes <span class="text-[#737686] font-normal">(optional)</span>
+              </label>
+              <textarea [(ngModel)]="vNotes" rows="2" placeholder="Any additional information..."
+                class="w-full px-4 py-3 border border-[#c3c6d7] rounded-xl text-sm outline-none focus:border-[#1d4ed8] resize-none transition-all"></textarea>
+            </div>
+
+            <button (click)="goToStep2()"
+              class="w-full flex items-center justify-center gap-2 py-3 bg-[#1d4ed8] text-white text-sm font-semibold rounded-xl hover:bg-[#1e40af] transition-all">
+              Next: Upload Documents
+              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </button>
+          </div>
+        }
+
+        <!-- Step 2: Document Upload -->
+        @if (verifyStep() === 2 && !verifySuccess()) {
+          <div class="flex flex-col gap-4">
+            <p class="text-sm font-semibold text-[#191c1e]">Upload Documents</p>
+
+            <!-- CNIC Front -->
+            <div>
+              <label class="block text-xs font-semibold text-[#737686] uppercase tracking-wide mb-1.5">
+                CNIC Front Image <span class="text-[#ba1a1a]">*</span>
+              </label>
+              @if (!cnicFrontPreview()) {
+                <label class="flex flex-col items-center justify-center gap-2 p-5 border-2 border-dashed border-[#c3c6d7] rounded-xl cursor-pointer hover:border-[#1d4ed8] hover:bg-[#f7f9ff] transition-all">
+                  <span class="material-symbols-outlined text-[#737686] text-3xl">id_card</span>
+                  <p class="text-xs font-semibold text-[#191c1e]">Upload CNIC Front</p>
+                  <p class="text-[10px] text-[#737686]">JPG, PNG or PDF · Max 5MB</p>
+                  <input type="file" accept="image/jpeg,image/png,application/pdf" class="hidden" (change)="onCnicFrontSelected($event)"/>
+                </label>
+              } @else {
+                <div class="relative rounded-xl overflow-hidden border border-[#c3c6d7]">
+                  @if (cnicFrontPreview() === 'pdf') {
+                    <div class="flex items-center gap-3 p-4 bg-[#fff7ed]">
+                      <span class="material-symbols-outlined text-[#943700] text-2xl">picture_as_pdf</span>
+                      <p class="text-sm font-semibold text-[#191c1e]">{{ cnicFrontFile?.name }}</p>
+                    </div>
+                  } @else {
+                    <img [src]="cnicFrontPreview()" alt="CNIC Front" class="w-full h-32 object-cover"/>
+                  }
+                  <button type="button" (click)="cnicFrontPreview.set(''); cnicFrontFile = null"
+                    class="absolute top-2 right-2 w-7 h-7 bg-[#ba1a1a] text-white rounded-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[14px]">close</span>
+                  </button>
+                </div>
+              }
+            </div>
+
+            <!-- Selfie -->
+            <div>
+              <label class="block text-xs font-semibold text-[#737686] uppercase tracking-wide mb-1.5">
+                Selfie / Profile Photo <span class="text-[#ba1a1a]">*</span>
+              </label>
+              @if (!selfiePreview()) {
+                <label class="flex flex-col items-center justify-center gap-2 p-5 border-2 border-dashed border-[#c3c6d7] rounded-xl cursor-pointer hover:border-[#1d4ed8] hover:bg-[#f7f9ff] transition-all">
+                  <span class="material-symbols-outlined text-[#737686] text-3xl">face</span>
+                  <p class="text-xs font-semibold text-[#191c1e]">Upload Selfie</p>
+                  <p class="text-[10px] text-[#737686]">JPG or PNG · Max 5MB</p>
+                  <input type="file" accept="image/jpeg,image/png" class="hidden" (change)="onSelfieSelected($event)"/>
+                </label>
+              } @else {
+                <div class="relative rounded-xl overflow-hidden border border-[#c3c6d7]">
+                  <img [src]="selfiePreview()" alt="Selfie" class="w-full h-32 object-cover"/>
+                  <button type="button" (click)="selfiePreview.set(''); selfieFile = null"
+                    class="absolute top-2 right-2 w-7 h-7 bg-[#ba1a1a] text-white rounded-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[14px]">close</span>
+                  </button>
+                </div>
+              }
+            </div>
+
+            <div class="flex gap-3">
+              <button (click)="verifyStep.set(1)"
+                class="flex-1 py-3 border border-[#c3c6d7] text-[#434655] text-sm font-semibold rounded-xl hover:bg-[#f2f4f6] transition-all">
+                Back
+              </button>
+              <button (click)="submitVerification()"
+                [disabled]="verifySubmitting() || !cnicFrontFile || !selfieFile"
+                class="flex-1 flex items-center justify-center gap-2 py-3 bg-[#1d4ed8] text-white text-sm font-semibold rounded-xl hover:bg-[#1e40af] transition-all disabled:opacity-50">
+                @if (verifySubmitting()) {
+                  <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                  </svg>
+                  Submitting...
+                } @else {
+                  <span class="material-symbols-outlined text-[18px]">send</span>
+                  Submit Verification
+                }
+              </button>
+            </div>
+          </div>
+        }
+
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ── Edit Profile Modal ──────────────────────────────────────────────── -->
+@if (showEditModal()) {
+  <!-- Backdrop -->
+  <div class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+    (click)="closeEditModal()">
+
+    <!-- Modal Card -->
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-[#c3c6d7]"
+      (click)="$event.stopPropagation()">
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-5 border-b border-[#f2f4f6]">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-[#dbe1ff] rounded-xl flex items-center justify-center">
+            <span class="material-symbols-outlined text-[#004ac6] text-[20px]">edit</span>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-[#191c1e]">Edit Profile</h2>
+            <p class="text-xs text-[#737686]">Update your public information</p>
+          </div>
+        </div>
+        <button (click)="closeEditModal()"
+          class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#f2f4f6] transition-colors text-[#737686]">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <form [formGroup]="editForm" (ngSubmit)="saveProfile()" class="px-6 py-5 flex flex-col gap-4">
+
+        <!-- Success -->
+        @if (saveSuccess()) {
+          <div class="flex items-center gap-2 bg-[#d4edda] border border-[#28a745] text-[#155724] rounded-xl px-4 py-3 text-sm">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1;">check_circle</span>
+            Profile updated successfully!
+          </div>
+        }
+
+        <!-- Error -->
+        @if (saveError()) {
+          <div class="flex items-center gap-2 bg-[#ffdad6] border border-[#ba1a1a] text-[#ba1a1a] rounded-xl px-4 py-3 text-sm">
+            <span class="material-symbols-outlined text-[18px]">error</span>
+            {{ saveError() }}
+          </div>
+        }
+
+        <!-- Full Name -->
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-semibold text-[#191c1e]" for="edit-name">
+            Full Name <span class="text-[#ba1a1a]">*</span>
+          </label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#737686] text-[18px]">person</span>
+            <input
+              id="edit-name"
+              type="text"
+              formControlName="full_name"
+              placeholder="Your full name"
+              class="w-full h-11 pl-10 pr-4 border border-[#c3c6d7] rounded-xl text-sm text-[#191c1e] placeholder:text-[#9ca3af] outline-none focus:border-[#004ac6] focus:ring-2 focus:ring-[#004ac6]/10 transition-all"
+              [class.border-[#ba1a1a]]="editForm.get('full_name')?.invalid && editForm.get('full_name')?.touched"
+            />
+          </div>
+          @if (editForm.get('full_name')?.invalid && editForm.get('full_name')?.touched) {
+            <p class="text-xs text-[#ba1a1a] flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">error</span>
+              Full name is required (min 2 characters).
+            </p>
+          }
+        </div>
+
+        <!-- Phone -->
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-semibold text-[#191c1e]" for="edit-phone">Phone Number</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#737686] text-[18px]">phone</span>
+            <input
+              id="edit-phone"
+              type="tel"
+              formControlName="phone"
+              placeholder="+1 (555) 000-0000"
+              class="w-full h-11 pl-10 pr-4 border border-[#c3c6d7] rounded-xl text-sm text-[#191c1e] placeholder:text-[#9ca3af] outline-none focus:border-[#004ac6] focus:ring-2 focus:ring-[#004ac6]/10 transition-all"
+            />
+          </div>
+        </div>
+
+        <!-- Bio -->
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-semibold text-[#191c1e]" for="edit-bio">Bio</label>
+          <textarea
+            id="edit-bio"
+            formControlName="bio"
+            rows="3"
+            placeholder="Tell other members about yourself..."
+            class="w-full px-4 py-3 border border-[#c3c6d7] rounded-xl text-sm text-[#191c1e] placeholder:text-[#9ca3af] outline-none focus:border-[#004ac6] focus:ring-2 focus:ring-[#004ac6]/10 transition-all resize-none"
+          ></textarea>
+          <p class="text-xs text-[#737686] text-right">{{ editForm.get('bio')?.value?.length || 0 }}/300</p>
+        </div>
+
+        <!-- Email (read-only) -->
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-semibold text-[#191c1e]">Email Address</label>
+          <div class="flex items-center gap-2 h-11 px-4 bg-[#f2f4f6] border border-[#c3c6d7] rounded-xl text-sm text-[#737686]">
+            <span class="material-symbols-outlined text-[18px]">mail</span>
+            {{ email() }}
+            <span class="ml-auto text-xs bg-[#e6e8ea] px-2 py-0.5 rounded-full">Read-only</span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-3 pt-2">
+          <button
+            type="submit"
+            [disabled]="editForm.invalid || saving()"
+            class="flex-1 h-11 bg-[#004ac6] text-white text-sm font-semibold rounded-xl hover:bg-[#2563eb] transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            @if (saving()) {
+              <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+              </svg>
+              Saving...
+            } @else {
+              <span class="material-symbols-outlined text-[18px]">save</span>
+              Save Changes
+            }
+          </button>
+          <button
+            type="button"
+            (click)="closeEditModal()"
+            class="w-28 h-11 bg-white border border-[#c3c6d7] text-[#434655] text-sm font-semibold rounded-xl hover:bg-[#f2f4f6] transition-all"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+

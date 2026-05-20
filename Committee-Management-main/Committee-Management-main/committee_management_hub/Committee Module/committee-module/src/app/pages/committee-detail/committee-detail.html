@@ -1,0 +1,654 @@
+<div class="flex min-h-screen bg-[#f7f9fb] text-[#191c1e]">
+
+  <!-- Sidebar — only for logged-in users -->
+  @if (!isGuest()) {
+    <app-sidebar></app-sidebar>
+  }
+
+  <div class="flex flex-col flex-1" [class.md:ml-64]="!isGuest()">
+
+    <!-- Guest header -->
+    @if (isGuest()) {
+      <header class="sticky top-0 z-30 bg-white border-b border-[#e2e8f0] h-16 flex items-center justify-between px-6 shadow-sm">
+        <div class="flex items-center gap-3">
+          <a routerLink="/" class="flex items-center gap-2 text-[#004ac6] font-bold text-lg">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1;">security</span>
+            TrustCom
+          </a>
+          <div class="w-px h-5 bg-[#c3c6d7]"></div>
+          <a routerLink="/browse" class="text-sm text-[#434655] hover:text-[#004ac6] flex items-center gap-1 transition-colors">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+            Browse
+          </a>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-[#737686] bg-[#fef9c3] border border-[#fde68a] px-3 py-1 rounded-full font-semibold hidden sm:block">
+            👁 Read-only — Sign in to join
+          </span>
+          <a routerLink="/login" class="px-4 py-2 border border-[#c3c6d7] text-[#434655] text-sm font-semibold rounded-xl hover:bg-[#f2f4f6] transition-all">Sign In</a>
+          <a routerLink="/signup" class="px-4 py-2 bg-[#004ac6] text-white text-sm font-semibold rounded-xl hover:bg-[#2563eb] transition-all">Sign Up Free</a>
+        </div>
+      </header>
+    } @else {
+      <app-topnav></app-topnav>
+    }
+
+    <main class="flex-1 p-6 max-w-[1000px] mx-auto w-full">
+
+      <!-- Breadcrumb -->
+      <div class="flex items-center gap-2 mb-6 text-sm">
+        <a routerLink="/browse" class="text-[#434655] hover:text-[#004ac6] flex items-center gap-1 transition-colors">
+          <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+          Browse
+        </a>
+        <span class="text-[#c3c6d7]">/</span>
+        <span class="text-[#004ac6] font-semibold truncate">{{ committee()?.name ?? 'Committee Details' }}</span>
+      </div>
+
+      <!-- Loading -->
+      @if (loading()) {
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-[#c3c6d7] p-8 animate-pulse">
+            <div class="h-8 bg-[#e6e8ea] rounded w-1/2 mb-4"></div>
+            <div class="h-4 bg-[#e6e8ea] rounded w-3/4 mb-2"></div>
+            <div class="h-4 bg-[#e6e8ea] rounded w-1/2"></div>
+          </div>
+        </div>
+      }
+
+      <!-- Error -->
+      @if (errorMsg() && !loading()) {
+        <div class="flex items-center gap-3 bg-[#ffdad6] border border-[#ba1a1a] text-[#ba1a1a] rounded-2xl px-5 py-4 mb-6 text-sm">
+          <span class="material-symbols-outlined">error</span>
+          {{ errorMsg() }}
+        </div>
+      }
+
+      <!-- Success -->
+      @if (successMsg()) {
+        <div class="flex items-center gap-3 bg-[#d4edda] border border-[#28a745] text-[#155724] rounded-2xl px-5 py-4 mb-6 text-sm">
+          <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">check_circle</span>
+          {{ successMsg() }}
+        </div>
+      }
+
+      @if (!loading() && committee()) {
+        <!-- ── Header Card ──────────────────────────────────────────── -->
+        <div class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm overflow-hidden mb-6">
+
+          <!-- Banner -->
+          <div class="h-28 bg-gradient-to-r from-[#004ac6] to-[#2563eb] relative px-8 flex items-end pb-4">
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 bg-white/20 text-white text-xs font-bold rounded-full border border-white/30">
+                {{ committee()!.status }}
+              </span>
+              @if (isOwner()) {
+                <span class="px-3 py-1 bg-white/20 text-white text-xs font-bold rounded-full border border-white/30 flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">verified_user</span> Your Committee
+                </span>
+              }
+            </div>
+          </div>
+
+          <div class="p-8">
+            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
+              <div class="flex-1">
+                <h1 class="text-2xl font-bold text-[#191c1e] mb-2">{{ committee()!.name }}</h1>
+                <p class="text-sm text-[#737686] leading-relaxed mb-6">{{ committee()!.description }}</p>
+
+                <!-- Stats row -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div class="bg-[#f2f4f6] rounded-xl p-4">
+                    <p class="text-[10px] font-semibold text-[#737686] uppercase tracking-wide mb-1">Monthly</p>
+                    <p class="text-lg font-bold text-[#004ac6]">Rs. {{ committee()!.monthly_amount | number }}</p>
+                  </div>
+                  <div class="bg-[#f2f4f6] rounded-xl p-4">
+                    <p class="text-[10px] font-semibold text-[#737686] uppercase tracking-wide mb-1">Duration</p>
+                    <p class="text-lg font-bold text-[#191c1e]">{{ committee()!.max_members }} months</p>
+                  </div>
+                  <div class="bg-[#f2f4f6] rounded-xl p-4">
+                    <p class="text-[10px] font-semibold text-[#737686] uppercase tracking-wide mb-1">Max Members</p>
+                    <p class="text-lg font-bold text-[#191c1e]">{{ committee()!.max_members }}</p>
+                  </div>
+                  <div class="bg-[#f2f4f6] rounded-xl p-4">
+                    <p class="text-[10px] font-semibold text-[#737686] uppercase tracking-wide mb-1">Total Pool</p>
+                    <p class="text-lg font-bold text-[#28a745]">Rs. {{ totalPool() | number }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              @if (isGuest()) {
+                <!-- Guest: show sign-in to join button -->
+                <div class="flex flex-col gap-3 w-full md:w-52 flex-shrink-0">
+                  <button (click)="guestGuard.requireAuth()"
+                    class="w-full h-12 bg-[#004ac6] text-white text-sm font-semibold rounded-xl hover:bg-[#2563eb] transition-all flex items-center justify-center gap-2 shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]">login</span>
+                    Sign In to Join
+                  </button>
+                  <a routerLink="/signup"
+                    class="w-full h-10 bg-white border border-[#004ac6] text-[#004ac6] text-xs font-semibold rounded-xl hover:bg-[#dbe1ff] transition-all flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">person_add</span>
+                    Create Free Account
+                  </a>
+                </div>
+              } @else if (!isOwner()) {
+                <div class="flex flex-col gap-3 w-full md:w-52 flex-shrink-0">
+
+                  @switch (requestStatus()) {
+
+                    @case ('pending') {
+                      <!-- Pending state -->
+                      <div class="w-full h-12 bg-[#fef9c3] border border-[#fde68a] text-[#854d0e] text-sm font-semibold rounded-xl flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">schedule</span>
+                        Request Pending
+                      </div>
+                      <button
+                        (click)="leave()"
+                        [disabled]="leaving()"
+                        class="w-full h-10 bg-white border border-[#c3c6d7] text-[#434655] text-xs font-semibold rounded-xl hover:bg-[#f2f4f6] transition-all flex items-center justify-center gap-1">
+                        <span class="material-symbols-outlined text-[16px]">cancel</span>
+                        Cancel Request
+                      </button>
+                    }
+
+                    @case ('approved') {
+                      <!-- Approved state -->
+                      <div class="w-full h-12 bg-[#d4edda] border border-[#28a745] text-[#155724] text-sm font-semibold rounded-xl flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                        Approved — Member
+                      </div>
+                      <button
+                        (click)="leave()"
+                        [disabled]="leaving()"
+                        class="w-full h-10 bg-white border border-[#ba1a1a] text-[#ba1a1a] text-xs font-semibold rounded-xl hover:bg-[#ffdad6] transition-all flex items-center justify-center gap-1">
+                        <span class="material-symbols-outlined text-[16px]">exit_to_app</span>
+                        Leave Committee
+                      </button>
+                    }
+
+                    @case ('rejected') {
+                      <!-- Rejected state -->
+                      <div class="w-full h-12 bg-[#ffdad6] border border-[#ba1a1a] text-[#ba1a1a] text-sm font-semibold rounded-xl flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">cancel</span>
+                        Request Rejected
+                      </div>
+                    }
+
+                    @default {
+                      <!-- Not requested yet -->
+                      <button
+                        (click)="join()"
+                        [disabled]="joining() || slotsLeft() === 0"
+                        class="w-full h-12 bg-[#004ac6] text-white text-sm font-semibold rounded-xl hover:bg-[#2563eb] transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed shadow-sm">
+                        @if (joining()) {
+                          <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                          </svg>
+                          Sending Request...
+                        } @else {
+                          <span class="material-symbols-outlined text-[18px]">group_add</span>
+                          {{ slotsLeft() === 0 ? 'Committee Full' : 'Join Committee' }}
+                        }
+                      </button>
+                    }
+                  }
+                </div>
+
+              } @else {
+                <!-- Owner view -->
+                <div class="flex flex-col gap-3 w-full md:w-52 flex-shrink-0">
+                  <div class="w-full h-12 bg-[#dbe1ff] text-[#004ac6] text-sm font-semibold rounded-xl flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                    You're the Admin
+                  </div>
+                  <a routerLink="/join-requests"
+                    class="w-full h-10 bg-white border border-[#c3c6d7] text-[#434655] text-xs font-semibold rounded-xl hover:bg-[#f2f4f6] transition-all flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">mark_email_unread</span>
+                    Manage Requests
+                  </a>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Members Section ──────────────────────────────────────── -->
+        <div class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm p-6">
+
+          <!-- Section Header -->
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+              <h2 class="text-lg font-bold text-[#191c1e]">Members</h2>
+              <span class="bg-[#dbe1ff] text-[#004ac6] text-xs font-bold px-2.5 py-0.5 rounded-full">
+                {{ approvedMembers().length }} / {{ committee()!.max_members }}
+              </span>
+            </div>
+            <span class="text-sm text-[#737686]">{{ slotsLeft() }} slot{{ slotsLeft() !== 1 ? 's' : '' }} remaining</span>
+          </div>
+
+          <!-- Progress bar -->
+          <div class="mb-6">
+            <div class="w-full h-2 bg-[#e6e8ea] rounded-full overflow-hidden">
+              <div class="bg-[#004ac6] h-full rounded-full transition-all duration-500"
+                [style.width]="getProgressWidth()"></div>
+            </div>
+          </div>
+
+          <!-- Winner Selection Section (Admin Only) -->
+          @if (isOwner() && approvedMembers().length > 0) {
+            <div class="mb-6 p-5 bg-gradient-to-br from-[#fff7ed] to-[#ffedd5] rounded-xl border border-[#fed7aa]">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 bg-[#943700] rounded-xl flex items-center justify-center">
+                  <span class="material-symbols-outlined text-white text-[20px]" style="font-variation-settings:'FILL' 1;">emoji_events</span>
+                </div>
+                <div>
+                  <h3 class="text-base font-bold text-[#191c1e]">Select Committee Winner</h3>
+                  <p class="text-xs text-[#737686]">Choose who receives the committee this cycle</p>
+                </div>
+              </div>
+
+              @if (currentWinner()) {
+                <!-- Current Winner Display -->
+                <div class="bg-white rounded-lg p-4 border border-[#fed7aa] mb-4">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-full bg-[#28a745] flex items-center justify-center text-white text-sm font-bold">
+                        {{ getInitials(currentWinner()!.member_name) }}
+                      </div>
+                      <div>
+                        <p class="text-sm font-bold text-[#191c1e]">{{ currentWinner()!.member_name }}</p>
+                        <p class="text-xs text-[#737686]">Current Winner · Cycle {{ currentWinner()!.cycle_number }}</p>
+                      </div>
+                    </div>
+                    <span class="px-3 py-1 bg-[#d4edda] text-[#155724] text-xs font-bold rounded-full flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                      Selected
+                    </span>
+                  </div>
+                </div>
+              }
+
+              <!-- Selection Buttons -->
+              <div class="grid grid-cols-2 gap-3">
+                <button
+                  (click)="selectYourselfAsWinner()"
+                  [disabled]="selectingWinner()"
+                  class="flex flex-col items-center justify-center gap-2 p-4 bg-white border-2 border-[#004ac6] rounded-xl hover:bg-[#f7f9ff] transition-all disabled:opacity-50 disabled:cursor-not-allowed group">
+                  <div class="w-12 h-12 bg-[#dbe1ff] rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-[#004ac6] text-[24px]">person</span>
+                  </div>
+                  <div class="text-center">
+                    <p class="text-sm font-bold text-[#191c1e]">Select Yourself</p>
+                    <p class="text-[10px] text-[#737686]">You become the winner</p>
+                  </div>
+                </button>
+
+                <button
+                  (click)="selectRandomWinner()"
+                  [disabled]="selectingWinner() || approvedMembers().length < 2"
+                  class="flex flex-col items-center justify-center gap-2 p-4 bg-white border-2 border-[#943700] rounded-xl hover:bg-[#fff8f5] transition-all disabled:opacity-50 disabled:cursor-not-allowed group">
+                  <div class="w-12 h-12 bg-[#ffdbcd] rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-[#943700] text-[24px]">shuffle</span>
+                  </div>
+                  <div class="text-center">
+                    <p class="text-sm font-bold text-[#191c1e]">Select Random</p>
+                    <p class="text-[10px] text-[#737686]">Random member selected</p>
+                  </div>
+                </button>
+              </div>
+
+              @if (selectingWinner()) {
+                <div class="flex items-center justify-center gap-2 mt-4 text-sm text-[#943700] font-semibold">
+                  <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                  </svg>
+                  Selecting winner...
+                </div>
+              }
+
+              @if (approvedMembers().length < 2) {
+                <p class="text-xs text-[#737686] text-center mt-3">
+                  ℹ️ Random selection requires at least 2 approved members
+                </p>
+              }
+            </div>
+          }
+
+          <!-- Members list — approved only for non-owners, all for owner -->
+          @if (approvedMembers().length === 0 && !isOwner()) {
+            <div class="flex flex-col items-center justify-center py-12 text-center">
+              <div class="w-14 h-14 bg-[#f2f4f6] rounded-full flex items-center justify-center mb-3">
+                <span class="material-symbols-outlined text-[#737686] text-2xl">group</span>
+              </div>
+              <p class="text-sm font-semibold text-[#191c1e]">No approved members yet</p>
+              <p class="text-xs text-[#737686] mt-1">Members will appear here once approved by the admin.</p>
+            </div>
+          } @else {
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Owner sees all members with status badges -->
+              @for (member of (isOwner() ? members() : approvedMembers()); track member.id) {
+                <div class="relative flex items-center gap-3 p-4 rounded-xl border transition-all"
+                  [class.bg-gradient-to-br]="currentWinner()?.member_id === member.id"
+                  [class.from-[#fff7ed]]="currentWinner()?.member_id === member.id"
+                  [class.to-[#ffedd5]]="currentWinner()?.member_id === member.id"
+                  [class.border-[#fed7aa]]="currentWinner()?.member_id === member.id"
+                  [class.shadow-md]="currentWinner()?.member_id === member.id"
+                  [class.bg-[#f7f9fb]]="currentWinner()?.member_id !== member.id"
+                  [class.border-[#f2f4f6]]="currentWinner()?.member_id !== member.id">
+                  
+                  <!-- Winner Trophy Badge -->
+                  @if (currentWinner()?.member_id === member.id) {
+                    <div class="absolute -top-2 -right-2 w-8 h-8 bg-[#943700] rounded-full flex items-center justify-center shadow-lg z-10">
+                      <span class="material-symbols-outlined text-white text-[16px]" style="font-variation-settings:'FILL' 1;">emoji_events</span>
+                    </div>
+                  }
+                  
+                  <a [routerLink]="['/user', member.user_id]"
+                    class="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0 hover:opacity-80 transition-opacity cursor-pointer"
+                    [class.bg-[#943700]]="currentWinner()?.member_id === member.id"
+                    [class.bg-[#004ac6]]="currentWinner()?.member_id !== member.id">
+                    {{ getInitials(member.full_name) }}
+                  </a>
+                  <div class="flex-1 min-w-0">
+                    <a [routerLink]="['/user', member.user_id]"
+                      class="text-sm font-semibold truncate hover:text-[#004ac6] transition-colors cursor-pointer block"
+                      [class.text-[#943700]]="currentWinner()?.member_id === member.id"
+                      [class.text-[#191c1e]]="currentWinner()?.member_id !== member.id">
+                      <span class="inline-flex items-center gap-1 flex-wrap">
+                        {{ member.full_name }}
+                        @if (member.is_verified) {
+                          <span title="Verified" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#1d4ed8] flex-shrink-0">
+                            <svg viewBox="0 0 24 24" fill="white" width="10" height="10"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                          </span>
+                        }
+                        @if (currentWinner()?.member_id === member.id) {
+                          <span class="text-[10px] font-bold bg-[#943700] text-white px-2 py-0.5 rounded-full">🏆 WINNER</span>
+                        }
+                      </span>
+                    </a>
+                  </div>
+                  <div class="flex flex-col items-end gap-1 flex-shrink-0">
+                    <!-- Status badge (visible to owner) -->
+                    @if (isOwner()) {
+                      @if (member.status === 'pending') {
+                        <span class="text-[10px] font-bold bg-[#fef9c3] text-[#854d0e] px-2 py-0.5 rounded-full">Pending</span>
+                      } @else if (member.status === 'approved') {
+                        <span class="text-[10px] font-bold bg-[#d4edda] text-[#155724] px-2 py-0.5 rounded-full">Approved</span>
+                      } @else if (member.status === 'rejected') {
+                        <span class="text-[10px] font-bold bg-[#ffdad6] text-[#ba1a1a] px-2 py-0.5 rounded-full">Rejected</span>
+                      }
+                    }
+                    <!-- Reliability badge -->
+                    @if (getMemberReliability(member.user_id)) {
+                      <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full"
+                        [style.color]="getMemberReliability(member.user_id)!.labelColor"
+                        [style.background-color]="getMemberReliability(member.user_id)!.labelBg">
+                        {{ getMemberReliability(member.user_id)!.emoji }} {{ getMemberReliability(member.user_id)!.label }} · {{ getMemberReliability(member.user_id)!.score }}%
+                      </span>
+                    }
+                    <p class="text-[10px] text-[#737686]">{{ member.joined_at | date:'MMM d' }}</p>
+                    @if (member.user_id === currentUserId()) {
+                      <span class="text-[10px] font-bold text-[#004ac6] bg-[#dbe1ff] px-2 py-0.5 rounded-full">You</span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ── Broadcast Messages ───────────────────────────────────── -->
+      @if (!loading() && committee()) {
+
+        @if (isOwner()) {
+          <!-- Admin: Compose + History -->
+          <div class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm p-6 mt-6">
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-9 h-9 bg-[#dbe1ff] rounded-xl flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-[#004ac6] text-[20px]">campaign</span>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-[#191c1e]">Broadcast Message</h2>
+                <p class="text-xs text-[#737686]">Send a message to all approved members</p>
+              </div>
+            </div>
+
+            @if (broadcastSuccess()) {
+              <div class="flex items-center gap-2 bg-[#d4edda] border border-[#28a745] text-[#155724] rounded-xl px-4 py-3 text-sm mb-4">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1;">check_circle</span>
+                {{ broadcastSuccess() }}
+              </div>
+            }
+            @if (broadcastError()) {
+              <div class="flex items-center gap-2 bg-[#ffdad6] border border-[#ba1a1a] text-[#ba1a1a] rounded-xl px-4 py-3 text-sm mb-4">
+                <span class="material-symbols-outlined text-[18px]">error</span>
+                {{ broadcastError() }}
+              </div>
+            }
+
+            <!-- Compose -->
+            <div class="flex flex-col gap-3">
+              <textarea
+                [(ngModel)]="broadcastText"
+                rows="3"
+                maxlength="500"
+                placeholder="Write your message to all committee members..."
+                class="w-full px-4 py-3 border border-[#c3c6d7] rounded-xl text-sm text-[#191c1e] placeholder:text-[#9ca3af] outline-none focus:border-[#004ac6] focus:ring-2 focus:ring-[#004ac6]/10 transition-all resize-none"
+              ></textarea>
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-[#737686]">{{ broadcastText.length }}/500</span>
+                <button
+                  (click)="sendBroadcast()"
+                  [disabled]="!broadcastText.trim() || sendingBroadcast()"
+                  class="flex items-center gap-2 px-5 py-2.5 bg-[#004ac6] text-white text-sm font-semibold rounded-xl hover:bg-[#2563eb] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                  @if (sendingBroadcast()) {
+                    <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                    </svg>
+                    Sending...
+                  } @else {
+                    <span class="material-symbols-outlined text-[18px]">send</span>
+                    Send to All Members
+                  }
+                </button>
+              </div>
+            </div>
+
+            <!-- Sent history -->
+            @if (broadcasts().length > 0) {
+              <div class="mt-6 pt-5 border-t border-[#f2f4f6]">
+                <p class="text-xs font-semibold text-[#737686] uppercase tracking-wide mb-4">Sent Messages</p>
+                <div class="space-y-3">
+                  @for (msg of broadcasts(); track msg.id) {
+                    <div class="bg-[#f7f9fb] rounded-xl p-4 border border-[#f2f4f6]">
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-[#004ac6] flex items-center gap-1">
+                          <span class="material-symbols-outlined text-[14px]">campaign</span>
+                          {{ msg.sender_name }}
+                        </span>
+                        <span class="text-[10px] text-[#737686]">{{ msg.created_at | date:'MMM d, y · h:mm a' }}</span>
+                      </div>
+                      <p class="text-sm text-[#191c1e] leading-relaxed">{{ msg.message }}</p>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (!isOwner() && requestStatus() === 'approved' && broadcasts().length > 0) {
+          <!-- Member: Read-only announcements -->
+          <div class="bg-white rounded-2xl border border-[#c3c6d7] shadow-sm p-6 mt-6">
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-9 h-9 bg-[#dbe1ff] rounded-xl flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-[#004ac6] text-[20px]">notifications</span>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-[#191c1e]">Committee Announcements</h2>
+                <p class="text-xs text-[#737686]">Messages from the committee admin</p>
+              </div>
+            </div>
+            <div class="space-y-3">
+              @for (msg of broadcasts(); track msg.id) {
+                <div class="bg-[#f7f9ff] rounded-xl p-4 border border-[#dbe1ff]">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-[#004ac6] flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">verified_user</span>
+                      {{ msg.sender_name }} (Admin)
+                    </span>
+                    <span class="text-[10px] text-[#737686]">{{ msg.created_at | date:'MMM d, y · h:mm a' }}</span>
+                  </div>
+                  <p class="text-sm text-[#191c1e] leading-relaxed">{{ msg.message }}</p>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      }
+
+    </main>
+  </div>
+</div>
+
+
+<!-- ── Committee Completion Modal ─────────────────────────────────────── -->
+@if (showCompletionModal()) {
+  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+    style="z-index: 10000;"
+    (click)="closeCompletionModal()">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-[#c3c6d7] overflow-hidden"
+      (click)="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="relative bg-gradient-to-br from-[#f0fdf4] to-[#dcfce7] px-8 py-12 text-center overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full opacity-20">
+          <div class="absolute top-4 left-4 text-6xl">🎊</div>
+          <div class="absolute top-6 right-8 text-5xl">🎉</div>
+          <div class="absolute bottom-6 left-12 text-4xl">✨</div>
+          <div class="absolute bottom-4 right-6 text-5xl">🏅</div>
+        </div>
+
+        <!-- Icon -->
+        <div class="relative w-24 h-24 mx-auto mb-6 bg-[#16a34a] rounded-full flex items-center justify-center shadow-xl">
+          <span class="material-symbols-outlined text-white text-[56px]" style="font-variation-settings:'FILL' 1;">celebration</span>
+        </div>
+
+        <h2 class="relative text-2xl font-bold text-[#191c1e] mb-2">Committee Completed! 🎊</h2>
+        <p class="relative text-sm text-[#737686]">All members have successfully received their payout</p>
+      </div>
+
+      <!-- Body -->
+      <div class="px-8 py-8">
+        <!-- Committee Name -->
+        <div class="bg-gradient-to-br from-[#f0fdf4] to-[#dcfce7] rounded-2xl border-2 border-[#86efac] p-5 mb-5 text-center">
+          <p class="text-xs font-semibold text-[#15803d] uppercase tracking-wide mb-2">Committee</p>
+          <p class="text-xl font-bold text-[#191c1e]">{{ committee()?.name }}</p>
+          <p class="text-sm text-[#737686] mt-1">has successfully completed all cycles</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div class="bg-[#f7f9fb] rounded-xl p-4 text-center border border-[#f2f4f6]">
+            <p class="text-2xl font-bold text-[#16a34a]">{{ approvedMembers().length }}</p>
+            <p class="text-xs text-[#737686] mt-1">Members Paid Out</p>
+          </div>
+          <div class="bg-[#f7f9fb] rounded-xl p-4 text-center border border-[#f2f4f6]">
+            <p class="text-2xl font-bold text-[#004ac6]">{{ committee()?.duration_months }}</p>
+            <p class="text-xs text-[#737686] mt-1">Cycles Completed</p>
+          </div>
+        </div>
+
+        <!-- Info -->
+        <div class="bg-[#dbe1ff] rounded-xl p-4 mb-6 flex items-start gap-3">
+          <span class="material-symbols-outlined text-[#004ac6] text-[20px] flex-shrink-0">notifications</span>
+          <div class="text-xs text-[#004ac6]">
+            <p class="font-semibold mb-1">All members have been notified</p>
+            <p>A completion announcement has been sent to all committee members. Thank you for participating!</p>
+          </div>
+        </div>
+
+        <!-- Close Button -->
+        <button
+          (click)="closeCompletionModal()"
+          class="w-full flex items-center justify-center gap-2 py-3.5 bg-[#16a34a] text-white text-sm font-semibold rounded-xl hover:bg-[#15803d] transition-all shadow-sm">
+          <span class="material-symbols-outlined text-[20px]">check_circle</span>
+          Wonderful! Close
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ── Winner Selection Modal ──────────────────────────────────────────── -->
+@if (showWinnerModal()) {
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+    style="z-index: 9999;"
+    (click)="closeWinnerModal()">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md border border-[#c3c6d7] overflow-hidden animate-scale-in"
+      (click)="$event.stopPropagation()">
+
+      <!-- Modal Header with Confetti Background -->
+      <div class="relative bg-gradient-to-br from-[#fff7ed] to-[#ffedd5] px-8 py-12 text-center overflow-hidden">
+        <!-- Decorative Elements -->
+        <div class="absolute top-0 left-0 w-full h-full opacity-10">
+          <div class="absolute top-4 left-4 text-6xl">🎉</div>
+          <div class="absolute top-8 right-8 text-5xl">🎊</div>
+          <div class="absolute bottom-6 left-12 text-4xl">✨</div>
+          <div class="absolute bottom-4 right-6 text-5xl">🏆</div>
+        </div>
+
+        <!-- Trophy Icon -->
+        <div class="relative w-24 h-24 mx-auto mb-6 bg-[#943700] rounded-full flex items-center justify-center shadow-xl">
+          <span class="material-symbols-outlined text-white text-[56px]" style="font-variation-settings:'FILL' 1;">emoji_events</span>
+        </div>
+
+        <!-- Winner Announcement -->
+        <h2 class="relative text-2xl font-bold text-[#191c1e] mb-2">Winner Selected!</h2>
+        <p class="relative text-sm text-[#737686]">Congratulations to the selected member</p>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="px-8 py-8">
+        <!-- Winner Name Card -->
+        <div class="bg-gradient-to-br from-[#f0fdf4] to-[#dcfce7] rounded-2xl border-2 border-[#86efac] p-6 mb-6 text-center">
+          <div class="flex items-center justify-center gap-2 mb-3">
+            <span class="material-symbols-outlined text-[#16a34a] text-[24px]" style="font-variation-settings:'FILL' 1;">person</span>
+            <p class="text-xs font-semibold text-[#15803d] uppercase tracking-wide">Selected Member</p>
+          </div>
+          <p class="text-2xl font-bold text-[#191c1e] mb-1">{{ selectedWinnerName() }}</p>
+          <p class="text-sm text-[#737686]">Will receive the committee this cycle</p>
+        </div>
+
+        <!-- Info Message -->
+        <div class="bg-[#dbe1ff] rounded-xl p-4 mb-6 flex items-start gap-3">
+          <span class="material-symbols-outlined text-[#004ac6] text-[20px] flex-shrink-0">info</span>
+          <div class="text-xs text-[#004ac6]">
+            <p class="font-semibold mb-1">What happens next?</p>
+            <ul class="space-y-1 list-disc list-inside">
+              <li>Winner will be notified via announcement</li>
+              <li>Winner's payment details are now visible</li>
+              <li>All members can see who won this cycle</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Close Button -->
+        <button
+          (click)="closeWinnerModal()"
+          class="w-full flex items-center justify-center gap-2 py-3.5 bg-[#004ac6] text-white text-sm font-semibold rounded-xl hover:bg-[#2563eb] transition-all shadow-sm">
+          <span class="material-symbols-outlined text-[20px]">check_circle</span>
+          Got it!
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Sign-in popup for guests -->
+<app-sign-in-popup></app-sign-in-popup>
